@@ -8,7 +8,8 @@ import { Spillover as SpilloverOld } from './week-06/Spillover';
 import GlobeView from './week-07/GlobeView.jsx';
 import { Spillover as SpilloverOld1 } from './week-08/Spillover';
 import { Spillover as SpilloverOld2 } from './week-10/Spillover';
-import { Spillover } from './week-11/Spillover';
+import { Spillover as SpilloverOld3} from './week-11/Spillover';
+import { Spillover} from './week-12/Spillover';
 
 export interface Assignment {
   id: string;
@@ -65,6 +66,11 @@ export const assignments: Assignment[] = [
   {
     id: '11',
     name: 'Week 11',
+    component: SpilloverOld3,
+  },
+  {
+    id: '12',
+    name: 'Week 12',
     component: Spillover,
   },
 ];
