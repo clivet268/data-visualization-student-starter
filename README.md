@@ -4,25 +4,30 @@
 
 ### [Link](https://clivet268.github.io/data-visualization-student-starter/?example=12)
 
-Modern version:
+### Modern version:
+
 <img width="2231" height="1222" alt="image" src="https://github.com/user-attachments/assets/a64757ed-66f0-4a64-b0a9-70ea68e2e7cd" />
 
 Before starting this project a few superfunds and chemical spills had made the rounds in the news around me, and I thought it would be a good idea to give a tool for looking at the sites around our communities.
 
 Spillover allows you to compare simple information between sites such as the area of the site, the contaminants present at the site as well as their mediums and the site creation dates. These are especially useful for picking out contaminants of interest if there are any particularly nasty ones in your community and taking a high-level view of the sites most impactful to the country. Once the most interesting sites have been picked out the site ids themselves are linked to directly for deeper analysis.
 
-How the project evolved over time:
+### How the project evolved over time:
 
-Very Simple, just the areas and the contaminant list in a scary red text
+#### Very Simple, just the areas and the contaminant list in a scary red text:
+
 <img width="1664" height="942" alt="image" src="https://github.com/user-attachments/assets/f5ab0b3c-219a-4f78-9d01-d6e57121d0c9" />
 
-The first basic area comparison graph:
+#### The first basic area comparison graph:
+
 <img width="495" height="475" alt="image" src="https://github.com/user-attachments/assets/fed75e93-9f0e-457f-ba1f-2ecd87c2f8f4" />
 
-Old scheme with less tools:
+#### Old scheme with less tools:
+
 <img width="1664" height="937" alt="image" src="https://github.com/user-attachments/assets/697dcfa2-d5d8-41f3-94b0-ab5308163eb7" />
 
-Most of the modern tools but still lacking some of the comparison graphs and news feed:
+#### Most of the modern tools but still lacking some of the comparison graphs and news feed:
+
 <img width="1917" height="948" alt="image" src="https://github.com/user-attachments/assets/21fdf7e6-cb87-4672-8c12-e360a8866994" />
 
 
