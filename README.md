@@ -1,31 +1,29 @@
-# data-visualization-student-starter
+# Spillover
+## Superfund Area Comparison Site
+## Clive Thompson clivet268@gmail.com
 
-Starter repository for student assignments for the data visualization course [Constructing Visualizations](https://github.com/curran/constructing-visualizations).
+### [Link](https://clivet268.github.io/data-visualization-student-starter/?example=12)
 
-How to use, for the first assignment:
+Modern version:
+<img width="2231" height="1222" alt="image" src="https://github.com/user-attachments/assets/a64757ed-66f0-4a64-b0a9-70ea68e2e7cd" />
 
-- Fork this repository
-- Modify the content of `src/assignments/week-01` as the first assignment
-- Deploy your project using GitHub Pages (you may need to change `base` in `vite.config.ts`, depending on your repository name)
-- Submit the link to your repo and hosted site
+Before starting this project a few superfunds and chemical spills had made the rounds in the news around me, and I thought it would be a good idea to give a tool for looking at the sites around our communities.
 
-How to use, for subsequent assignments:
+Spillover allows you to compare simple information between sites such as the area of the site, the contaminants present at the site as well as their mediums and the site creation dates. These are especially useful for picking out contaminants of interest if there are any particularly nasty ones in your community and taking a high-level view of the sites most impactful to the country. Once the most interesting sites have been picked out the site ids themselves are linked to directly for deeper analysis.
 
-- Add a new directory `src/assignments`, potentially by copying a previous assignment as a starter, or copying files in from `src/examples` in [constructing-visualizations](https://github.com/curran/constructing-visualizations)
-- Update the index at `src/assignments/index.ts` to add the new listing
-- Redeploy to GitHub pages
-- Submit the link to your hosted assignment in GitHub pages
+How the project evolved over time:
+
+Very Simple, just the areas and the contaminant list in a scary red text
+<img width="1664" height="942" alt="image" src="https://github.com/user-attachments/assets/f5ab0b3c-219a-4f78-9d01-d6e57121d0c9" />
+
+The first basic area comparison graph:
+<img width="495" height="475" alt="image" src="https://github.com/user-attachments/assets/fed75e93-9f0e-457f-ba1f-2ecd87c2f8f4" />
+
+Old scheme with less tools:
+<img width="1664" height="937" alt="image" src="https://github.com/user-attachments/assets/697dcfa2-d5d8-41f3-94b0-ab5308163eb7" />
+
+Most of the modern tools but still lacking some of the comparison graphs and news feed:
+<img width="1917" height="948" alt="image" src="https://github.com/user-attachments/assets/21fdf7e6-cb87-4672-8c12-e360a8866994" />
 
 
-Spillover Features:
-
-|_Site Analysis:
-  |_It gives basic site location information, EPA identification and links to the EPA source so that it can be investigated further on the specifics and measurements
-  
-  |_Originally the plan was to draw from the datasets themselves.. but there is none! things are not standard so you have PDFS from the late 90s with no OCR parsing and nice 200 page pdfs with tons of charts and measurements from today, parsing that would be a project and a half and would require great care.
-
-|_News Feed:
-  |_A little news feed sourced from the Federal Register with some relevant keywords you can pick from or search for your own keywords, very nice that they provide this api 
-  
-|_Site Comparison:
-  |_This is where most of in site analysis is, you can select a giventn area so assume youre doing a servey at tthe state level or looking at your town you can choose larege areas and fine ares, it the pulls directly from the epa api and then it will cache them so we can pull and update these thousands of entries live while not spamming them. so you select this site and it will show you a few things her oyu can see area by contaminant IN that site not area contaminated by that comtamininant. those specifics are broken down and not easily available on a mass scale but its still an interesting metric just make sure you know what it means. then we have site areas prretty sself explanityory but oyu can see in pin mode herewe can outline an area and you can see the area of a site or the sites versus the overall area. Then we have the mediums tab which has similar caveats to the contaminants view so this entire area isnt made up of the mediums but it can still be useful especially if a sit has jsut one medium, then you know it will be a fully accurate comparison. The timemline one is most interesting for large areas in my opinion because you can see different events in time and can make you think what events coinceded with these batches of additions to the superfund list
+<small>Originally this was intended to go with a dataset with more exact measurements of what kinds of contaminants, their sources, exact contaminant concentrations at a fine grained level, and most importantly, a (easy to automaticcally parse) timeline of updates. Such a dataset does not exist at a national level and so I pivoted to focus on the basic information that would be useful to someone as their first interest in the topic of superfund sites. The information I had hoped for is present for some sites but it is not standardized and these documents go back to the 90s. For any who see this, parsing these papers into some larger dataset that could be mapped into a 2d or 3d map could be a useful tool in cleanup tools for professions and community awareness so members know details of the risks more accurately.</small>
