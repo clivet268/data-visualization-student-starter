@@ -11,6 +11,7 @@ import type { TimeKey } from './filters';
 export interface FocusRequest {
   sites: SiteData[];
   nonce: number;
+  point?: [number, number]; // [lat, lng]: pan here instead of fitting sites
 }
 interface MapInteractivity {
   setcurrentSelectedSite: (currentSelectedSite: SiteData) => void;
@@ -31,6 +32,7 @@ interface MapInteractivity {
   onHoverSite: (site: SiteData) => void;
   onHoverEnd: () => void;
   setAutoSite: (site: SiteData | null) => void;
+  onContaminantsLoaded: () => void;
 }
 
 // zooms so the requested sites fill the middle 60% of the screen (20% padding per side)
@@ -38,6 +40,10 @@ function MapController({ focusRequest}: { focusRequest: FocusRequest | null}) {
   const map = useMap();
   useEffect(() => {
     if (!focusRequest) return;
+    if (focusRequest.point) {
+      map.flyTo(focusRequest.point, Math.max(map.getZoom(), 13));
+      return;
+    }
     let bounds: L.LatLngBounds | null = null;
     for (const site of focusRequest.sites) {
       const b = L.geoJSON(site.baseGeo as any).getBounds();
@@ -58,7 +64,7 @@ function MapController({ focusRequest}: { focusRequest: FocusRequest | null}) {
 export function MapBase({
   setcurrentSelectedSite, setconLoading, compareMode, selectedSites, toggleSelectedSite, currentSelectedSite,
   focusRequest, statusFilter, timeFilter, pinGroups, setPinGroups, activeGroup, setActiveGroup, pinsActive, onPinSelection,
-  onHoverSite, onHoverEnd, setAutoSite,
+  onHoverSite, onHoverEnd, setAutoSite, onContaminantsLoaded,
 }: MapInteractivity) {
   return (
     <MapContainer
@@ -88,6 +94,7 @@ export function MapBase({
         onHoverSite={onHoverSite}
         onHoverEnd={onHoverEnd}
         setAutoSite={setAutoSite}
+        onContaminantsLoaded={onContaminantsLoaded}
       />
       <PinLayer
         active={compareMode && pinsActive}

@@ -128,6 +128,7 @@ interface MapInteractivity {
   onHoverSite: (site: SiteData) => void;
   onHoverEnd: () => void;
   setAutoSite: (site: SiteData | null) => void;
+  onContaminantsLoaded: () => void;
 }
 const baseUrl = import.meta.env.BASE_URL;
 
@@ -279,7 +280,7 @@ async function fetchEpaSummary(epaId: string, signal: AbortSignal): Promise<Site
 export function Polygons({
   setcurrentSelectedSite, setconLoading, compareMode, selectedSites, toggleSelectedSite, currentSelectedSite,
   focusRequest, statusFilter, timeFilter, pinGroups, pinsActive, onPinSelection,
-  onHoverSite, onHoverEnd, setAutoSite,
+  onHoverSite, onHoverEnd, setAutoSite, onContaminantsLoaded,
 }: MapInteractivity) {
   const map = useMap();
   const [geoData, setGeoData] = useState<FeatureCollection | null>(null);
@@ -328,6 +329,7 @@ export function Polygons({
         loading.delete(epaId);
         inFlight--;
         setconLoading(inFlight > 0);
+        onContaminantsLoaded(); // new data attached: let the charts redraw
       });
   };
 
@@ -341,7 +343,7 @@ export function Polygons({
 
   // slow blue flash on whatever was just focused, in any mode
   useEffect(() => {
-    if (!focusRequest) return;
+    if (!focusRequest || focusRequest.sites.length === 0) return;
     const ids = new Set(focusRequest.sites.map((s) => s.siteProperties.EPA_ID));
     let ticks = 0;
     setFlash({ ids, on: true });

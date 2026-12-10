@@ -12,6 +12,7 @@ interface StatsInfo {
   onSiteClick: (id: string) => void;
   pinsActive: boolean;
   outlinedAcres: number | null;
+  conLoading: boolean;
 }
 
 type Tab = 'contaminants' | 'areas' | 'media' | 'timeline';
@@ -22,7 +23,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'timeline', label: 'Timeline' },
 ];
 const TAB_TITLES: Record<Tab, string> = {
-  contaminants: 'Area affected per contaminant, by site',
+  contaminants: 'Site area per contaminant present (not area contaminated)',
   areas: 'Area of selected sites',
   media: 'Contaminant area by medium',
   timeline: 'Sites per time bucket (last updated)',
@@ -519,7 +520,27 @@ function UnitSelect({ value, onChange }: { value: Unit; onChange: (u: Unit) => v
     </div>
   );
 }
-export function SitesStatistics({ selectedSites, compareMode, onSiteClick, pinsActive, outlinedAcres }: StatsInfo) {
+function LoadProgress({ done, total }: { done: number; total: number }) {
+  const pct = total === 0 ? 0 : (done / total) * 100;
+  const label = `${done}/${total}`;
+  return (
+    <span
+      className={styles.progress}
+      role="progressbar"
+      aria-label="Site details received"
+      aria-valuemin={0}
+      aria-valuemax={total}
+      aria-valuenow={done}
+    >
+      <span className={styles.progressText}>{label}</span>
+      <span className={styles.progressFill} style={{ clipPath: `inset(0 ${100 - pct}% 0 0)` }} aria-hidden="true">
+        <span className={styles.progressText}>{label}</span>
+      </span>
+    </span>
+  );
+}
+
+export function SitesStatistics({ selectedSites, compareMode, onSiteClick, pinsActive, outlinedAcres, conLoading }: StatsInfo) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -764,6 +785,9 @@ useEffect(() => { setPinned([]); setHover(null); }, [tab, compareMode]);
 
   if (!compareMode) return null;
 
+  // sites whose contaminants have arrived (from the network or the localStorage cache)
+  const loadedCount = sites.filter((s) => s.siteContaminantList !== undefined).length;
+  const showSpinner = conLoading && loadedCount < sites.length;
   const totalAcres = sites.reduce((sum, s) => sum + siteArea(s), 0);
   const uniqueContaminants = new Set(sites.flatMap((s) => s.getContaminants().map((c) => c.name))).size;
   const finalNpl = sites.filter((s) => s.siteProperties.NPL_STATUS === 'F').length;
@@ -881,7 +905,11 @@ const renderTips = () => {
 
   return (
     <SlidePanel id="stats" edge={30} side="left" placement={styles.statsPanel}>
-      <div className={styles.boxTitle}>Compare Sites</div>
+      <div className={styles.boxTitle}>
+        Compare Sites
+        {showSpinner && <span className={styles.spinner} role="status" aria-label="Loading site data from EPA" />}
+        {sites.length > 0 && <LoadProgress done={loadedCount} total={sites.length} />}
+      </div>
 
       <div className={styles.tabBar}>
         {TABS.map((t) => (

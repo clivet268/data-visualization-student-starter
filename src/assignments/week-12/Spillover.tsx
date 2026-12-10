@@ -19,6 +19,7 @@ export function Spillover() {
   const [pinGroups, setPinGroups] = useState<Pin[][]>([]);
   const [activeGroup, setActiveGroup] = useState(0);
   const [pinsActive, setPinsActive] = useState(false);
+  const [, setDataVersion] = useState(0); // bumped when contaminant data lands, only to force a re-render
 
   // ids that the pin area added, so they can be removed again when the area moves off them
   const pinAdded = useRef<Set<string>>(new Set());
@@ -89,6 +90,7 @@ export function Spillover() {
   const outlinedAcres = pinGroupsAcres(pinGroups);
 
   const focusSites = (sites: SiteData[]) => setFocusRequest({ sites, nonce: Date.now() });
+  const goTo = (lat: number, lng: number) => setFocusRequest({ sites: [], nonce: Date.now(), point: [lat, lng] });
 
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative' }}>
@@ -106,6 +108,7 @@ export function Spillover() {
           setCompareMode={setCompareMode}
           clearSelection={clearSelection}
           focusSites={focusSites}
+          goTo={goTo}
           pinsActive={pinsActive}
           setPinsActive={setPinsActive}
           pinCount={pinCount}
@@ -138,6 +141,7 @@ export function Spillover() {
           onHoverSite={setHoverSite}
           onHoverEnd={endHover}
           setAutoSite={setAutoSite}
+          onContaminantsLoaded={() => setDataVersion((v) => v + 1)}
         />
       </div>
     </div>

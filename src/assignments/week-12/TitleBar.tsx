@@ -19,6 +19,7 @@ interface TitleBarProps {
   timeFilter: TimeKey;
   setTimeFilter: (t: TimeKey) => void;
   removeLastPin: () => void;
+  goTo: (lat: number, lng: number) => void;
 }
 
 // a titleButton that opens/closes a small menu, and closes on an outside click
@@ -55,9 +56,15 @@ function Count({ n }: { n: number }) {
 }
 export function TitleBar({
   compareMode, setCompareMode, selectedCount, clearSelection, focusSelected, canFocus,
-  pinsActive, setPinsActive, pinCount, clearPins, statusFilter, setStatusFilter, timeFilter, setTimeFilter,removeLastPin
+  pinsActive, setPinsActive, pinCount, clearPins, statusFilter, setStatusFilter, timeFilter, setTimeFilter, removeLastPin, goTo
 }: TitleBarProps) {
   const controlsRef = useRef<HTMLDivElement>(null);
+  const [latText, setLatText] = useState('');
+  const [lngText, setLngText] = useState('');
+  const la = parseFloat(latText);
+  const lo = parseFloat(lngText);
+  const validPoint = Number.isFinite(la) && Number.isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180;
+  const go = () => { if (validPoint) goTo(la, lo); };
 
   // Compact when the last button would overflow. The class is toggled directly on the DOM node
   // before paint, so there is no flicker. It is measured in the full-size state every time.
@@ -97,7 +104,7 @@ export function TitleBar({
         <div className={styles.titleGroup}>
           <CompareMode compareMode={compareMode} setCompareMode={setCompareMode} />
           <button type="button" className={styles.groupButton} onClick={clearSelection} disabled={selectedCount === 0}>
-            Clear selection <Count n={selectedCount} />
+            Clear <Count n={selectedCount} />
           </button>
         </div>
 
@@ -119,8 +126,38 @@ export function TitleBar({
           </button>
         </div>
 
+        <div className={styles.titleGroup}>
+          <button type="button" className={styles.groupButton} onClick={go} disabled={!validPoint}>
+            Go to
+          </button>
+          <input
+            id="goto_lat"
+            name="goto_lat"
+            type="text"
+            inputMode="decimal"
+            className={styles.coordInput}
+            placeholder="Lat"
+            aria-label="Latitude"
+            value={latText}
+            onChange={(e) => setLatText(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') go(); }}
+          />
+          <input
+            id="goto_lng"
+            name="goto_lng"
+            type="text"
+            inputMode="decimal"
+            className={styles.coordInput}
+            placeholder="Long"
+            aria-label="Longitude"
+            value={lngText}
+            onChange={(e) => setLngText(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') go(); }}
+          />
+        </div>
+
         <button type="button" className={styles.titleButton} onClick={focusSelected} disabled={!canFocus}>
-          Focus selected event(s)
+          Focus event(s)
         </button>
 
         <FilterMenu label={`Status (${statusFilter.size}/${Object.keys(NPL_STATUS_LABELS).length})`}>

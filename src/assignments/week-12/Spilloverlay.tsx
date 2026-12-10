@@ -15,6 +15,7 @@ interface SiteInfo {
   setCompareMode: (value: boolean) => void;
   clearSelection: () => void;
   focusSites: (sites: SiteData[]) => void;
+  goTo: (lat: number, lng: number) => void;
   conLoading: boolean;
   pinsActive: boolean;
   setPinsActive: (value: boolean) => void;
@@ -29,7 +30,7 @@ interface SiteInfo {
 }
 
 export function Spilloverlay({
-  selectedSites, summarySite, compareMode, setCompareMode, clearSelection, focusSites, conLoading,
+  selectedSites, summarySite, compareMode, setCompareMode, clearSelection, focusSites, goTo, conLoading,
   pinsActive, setPinsActive, pinCount, clearPins, statusFilter, setStatusFilter, timeFilter, setTimeFilter, removeLastPin, outlinedAcres
 }: SiteInfo) {
   const [uiHidden, setUiHidden] = useState(false);
@@ -54,6 +55,7 @@ export function Spilloverlay({
       selectedCount={selectedSites.size}
       clearSelection={clearSelection}
       focusSelected={focusSelected}
+      goTo={goTo}
       canFocus={canFocus}
       pinsActive={pinsActive}
       setPinsActive={setPinsActive}
@@ -80,6 +82,7 @@ export function Spilloverlay({
   compareMode={compareMode}
   pinsActive={pinsActive}
   outlinedAcres={outlinedAcres}
+  conLoading={conLoading}
   onSiteClick={(id) => {
     const s = selectedSites.get(id);
     if (s) focusSites([s]);

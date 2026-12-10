@@ -38,6 +38,8 @@
   --pin-border: #ffffffff;
   --pin-shadow: #0c233199;
   --pin-region: #ff5a36ff;
+  --pin-region-inactive: #7a8f9cff;
+  --pin-bg-inactive: #7a8f9cff;
   --title-compact-scale: 0.67; /*haha 67*/
   --group-divider: #ffffff40;
 
@@ -95,7 +97,7 @@
   align-items: stretch;
   box-sizing: border-box;
   background: var(--frozen-water);
-  width: 20%;
+  width: 30%;
   height: 40%;
   top: 10%;
   position: absolute;
@@ -715,7 +717,9 @@
   left: 0;
   top: 0;
   visibility: hidden; /* the layout pass reveals it once it is placed */
-  max-width: 260px;
+  width: max-content;
+  min-width: 300px;
+  max-width: 420px;
   box-sizing: border-box;
   padding: 6px;
   pointer-events: none;
@@ -817,3 +821,122 @@
 }*/
 /* pins themselves stay draggable-looking; must stay below the rule above */
 /*.pinCursor :global(.leaflet-marker-draggable) { cursor: grab !important; }*/
+
+/* ---------- loading spinner + text-fill progress bar (Compare Sites title) ---------- */
+.spinner {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 0.9em;
+  height: 0.9em;
+  margin-left: 10px;
+  vertical-align: -0.1em;
+  border: 2px solid var(--group-divider);
+  border-top-color: var(--pale-sky);
+  border-radius: 50%;
+  animation: spinnerTurn 0.8s linear infinite;
+}
+@keyframes spinnerTurn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
+
+/* Two copies of the same text: dark on light underneath, light on dark in .progressFill. Both are clipped
+   with the same clip-path (set inline), so the colour flips mid-glyph exactly at the fill edge. One CSS
+   transition drives it; no per-frame JS. */
+.progress {
+  position: relative;
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 6.5em;
+  margin-left: 10px;
+  padding: 0 10px;
+  vertical-align: middle;
+  overflow: hidden;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+  color: var(--jet-black);
+  background: var(--pale-sky);
+  border-bottom: 3px solid var(--fresh-sky);
+  border-radius: 10px 0 10px 0;
+}
+.progressText { display: block; text-align: center; white-space: nowrap; }
+.progressFill {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--light-text);
+  background: var(--yale-blue);
+  transition: clip-path var(--slide-duration) ease;
+}
+
+/* ---------- news tabs + search ---------- */
+.newsTabs { gap: 4px; }
+.newsTabs .titleButton { font-size: 0.75rem; padding: 2px 10px; }
+.searchRow { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.searchInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--light-text);
+  background: var(--tab-bg);
+  border: none;
+  border-bottom: 3px solid var(--fresh-sky);
+  border-radius: 10px 0 10px 0;
+}
+.searchInput::placeholder { color: var(--light-text); opacity: 0.6; }
+.searchInput:focus { outline: 2px solid var(--tab-bg-hover); outline-offset: 1px; }
+
+/* ---------- news dropdown + entries ---------- */
+.newsBar { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.newsBar .statusFilter { flex: 0 0 auto; }
+.newsMenu { max-height: 14em; overflow-y: auto; }
+.newsOption {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  width: 100%;
+}
+.newsOptionActive { background: var(--pale-sky); font-weight: 700; }
+.newsSearchForm { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; }
+.newsItem { margin-bottom: 8px; }
+.newsItem:last-child { margin-bottom: 0; }
+.newsItem .contentboxname { font-size: 0.85rem; padding: 3px 10px; }
+.newsFeed a.newsLink {
+  display: block;
+  margin: 0 0 4px 0;
+  border-top: none;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.newsFeed a.newsLink:hover { text-decoration: underline; }
+.pin.pinInactive { background: var(--pin-bg-inactive); }
+.newsList { display: block; }
+.newsHeading { margin: 0 0 6px 0; font-weight: 600; color: var(--jet-black); }
+.newsMore { margin-top: 8px; }
+.newsList > .muted { margin-bottom: 8px; }
+
+/* ---------- lat/long entry in the title bar ---------- */
+.coordInput {
+  box-sizing: border-box;
+  width: 5.5em;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--light-text);
+  background: none;
+  border: none;
+  border-left: 2px solid var(--group-divider);
+  border-radius: 0;
+}
+.coordInput:first-child { border-left: none; }
+.coordInput::placeholder { color: var(--light-text); opacity: 0.6; }
+.coordInput:focus { outline: 2px solid var(--pale-sky); outline-offset: -4px; }
+.coordInput + .groupButton { border-left: 2px solid var(--group-divider); }
