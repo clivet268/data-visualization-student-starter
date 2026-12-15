@@ -2,7 +2,7 @@ import styles from './spillover.module.css';
 
 interface CheckboxInputProps {
   compareMode: boolean;
-  setCompareMode: (value: boolean) => void; 
+  setCompareMode: (value: boolean) => void;
 }
 export function CompareMode({ compareMode, setCompareMode }: CheckboxInputProps) {
   return (

@@ -26,7 +26,9 @@ function FeedSection({ title, items, loading, initial }: SectionProps) {
       <div className={styles.contentboxname}>{title}</div>
       <div className={styles.contentboxvalue}>
         {loading && <div className={styles.muted}>Loading…</div>}
-        {!loading && items.length === 0 && <div className={styles.muted}>Nothing available right now</div>}
+        {!loading && items.length === 0 && (
+          <div className={styles.muted}>Nothing available right now</div>
+        )}
         <ul className={styles.contentlist}>
           {items.slice(0, shown).map((it) => (
             <li key={it.link} className={styles.contentlistitem}>
@@ -42,12 +44,20 @@ function FeedSection({ title, items, loading, initial }: SectionProps) {
         <div className={styles.contentboxvalue}>
           <div className={styles.titleGroup}>
             {canMore && (
-              <button type="button" className={styles.groupButton} onClick={() => setShown(shown + STEP)}>
+              <button
+                type="button"
+                className={styles.groupButton}
+                onClick={() => setShown(shown + STEP)}
+              >
                 Show {Math.min(STEP, items.length - shown)} more
               </button>
             )}
             {canCollapse && (
-              <button type="button" className={styles.groupButton} onClick={() => setShown(PREVIEW)}>
+              <button
+                type="button"
+                className={styles.groupButton}
+                onClick={() => setShown(PREVIEW)}
+              >
                 Collapse
               </button>
             )}
@@ -93,8 +103,18 @@ export function NewsFeed() {
           </div>
         </div>*/}
 
-        <FeedSection title="Latest events" items={data?.latest ?? []} loading={loading} initial={PREVIEW} />
-        <FeedSection title="Superfund" items={data?.superfund ?? []} loading={loading} initial={STEP} />
+        <FeedSection
+          title="Latest events"
+          items={data?.latest ?? []}
+          loading={loading}
+          initial={PREVIEW}
+        />
+        <FeedSection
+          title="Superfund"
+          items={data?.superfund ?? []}
+          loading={loading}
+          initial={STEP}
+        />
       </div>
     </SlidePanel>
   );

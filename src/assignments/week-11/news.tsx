@@ -66,7 +66,9 @@ function parseXml(xml: string): NewsItem[] {
   return Array.from(doc.querySelectorAll('item')).flatMap((el): NewsItem[] => {
     const link = safeLink(el.querySelector('link')?.textContent);
     const title = el.querySelector('title')?.textContent?.trim() ?? '';
-    return link && title ? [{ title, link, date: toTime(el.querySelector('pubDate')?.textContent) }] : [];
+    return link && title
+      ? [{ title, link, date: toTime(el.querySelector('pubDate')?.textContent) }]
+      : [];
   });
 }
 
@@ -121,7 +123,10 @@ async function fetchAll(): Promise<NewsData> {
     fetchFeed(FEEDS.emergency),
     fetchFeed(FEEDS.hazwaste),
   ]);
-  const data: NewsData = { superfund: merge([superfund]), latest: merge([superfund, emergency, hazwaste]) };
+  const data: NewsData = {
+    superfund: merge([superfund]),
+    latest: merge([superfund, emergency, hazwaste]),
+  };
   if (data.latest.length > 0) {
     try {
       localStorage.setItem(CACHE_KEY, JSON.stringify({ time: Date.now(), data }));

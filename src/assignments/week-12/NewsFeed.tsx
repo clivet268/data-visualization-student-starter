@@ -34,38 +34,54 @@ function FeedSection({ title, feed, errorText, onRetry }: SectionProps) {
   return (
     <div className={styles.newsList}>
       {loading && <div className={styles.muted}>Loading…</div>}
-        {!loading && error && (
-          <div className={styles.muted}>
-            {errorText}{' '}
-            {onRetry && (
-              <button type='button' className={`${styles.titleButton} ${styles.smallButton}`} onClick={onRetry}>
-                Retry
-              </button>
-            )}
+      {!loading && error && (
+        <div className={styles.muted}>
+          {errorText}{' '}
+          {onRetry && (
+            <button
+              type="button"
+              className={`${styles.titleButton} ${styles.smallButton}`}
+              onClick={onRetry}
+            >
+              Retry
+            </button>
+          )}
+        </div>
+      )}
+      {!loading && !error && items.length === 0 && (
+        <div className={styles.muted}>Nothing found</div>
+      )}
+      {items.slice(0, shown).map((it) => (
+        <div key={it.link} data-news-item className={`${styles.contentbox} ${styles.newsItem}`}>
+          <div className={styles.contentboxname}>
+            {it.date !== null ? fmtDate(it.date) : 'Undated'}
           </div>
-        )}
-        {!loading && !error && items.length === 0 && <div className={styles.muted}>Nothing found</div>}
-        {items.slice(0, shown).map((it) => (
-          <div key={it.link} data-news-item className={`${styles.contentbox} ${styles.newsItem}`}>
-            <div className={styles.contentboxname}>{it.date !== null ? fmtDate(it.date) : 'Undated'}</div>
-            <div className={styles.contentboxvalue}>
-              <a className={styles.newsLink} href={it.link} target='_blank' rel='noreferrer'>
-                {it.title}
-              </a>
-              {it.source && <div className={styles.muted}>{it.source}</div>}
-            </div>
+          <div className={styles.contentboxvalue}>
+            <a className={styles.newsLink} href={it.link} target="_blank" rel="noreferrer">
+              {it.title}
+            </a>
+            {it.source && <div className={styles.muted}>{it.source}</div>}
           </div>
-        ))}
+        </div>
+      ))}
       {(canMore || canCollapse) && (
         <div className={styles.newsMore}>
           <div className={styles.titleGroup}>
             {canMore && (
-              <button type='button' className={styles.groupButton} onClick={() => setShown(shown + STEP)}>
+              <button
+                type="button"
+                className={styles.groupButton}
+                onClick={() => setShown(shown + STEP)}
+              >
                 Show {Math.min(STEP, items.length - shown)} more
               </button>
             )}
             {canCollapse && (
-              <button type='button' className={styles.groupButton} onClick={() => setShown(PREVIEW)}>
+              <button
+                type="button"
+                className={styles.groupButton}
+                onClick={() => setShown(PREVIEW)}
+              >
                 Collapse
               </button>
             )}
@@ -93,7 +109,7 @@ export function NewsFeed() {
       const base = box.getBoundingClientRect().top;
       const atBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
       const next = [...box.querySelectorAll<HTMLElement>('[data-news-item]')].find(
-        (el) => el.getBoundingClientRect().top - base > 2
+        (el) => el.getBoundingClientRect().top - base > 2,
       );
       const top = atBottom || !next ? 0 : box.scrollTop + next.getBoundingClientRect().top - base;
       const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -118,7 +134,9 @@ export function NewsFeed() {
     requested.current.add(topic.id);
     setFeeds((f) => ({ ...f, [topic.id]: LOADING }));
     loadNews(topic.term)
-      .then(({ items }) => setFeeds((f) => ({ ...f, [topic.id]: { items, loading: false, error: false } })))
+      .then(({ items }) =>
+        setFeeds((f) => ({ ...f, [topic.id]: { items, loading: false, error: false } })),
+      )
       .catch(() => {
         requested.current.delete(topic.id); // lets Retry (or reopening the topic) try again
         setFeeds((f) => ({ ...f, [topic.id]: { items: [], loading: false, error: true } }));
@@ -162,33 +180,36 @@ export function NewsFeed() {
       });
   };
 
-  const options = [...TOPICS.map((t) => ({ id: t.id, label: t.label })), { id: SEARCH, label: 'Search' }];
+  const options = [
+    ...TOPICS.map((t) => ({ id: t.id, label: t.label })),
+    { id: SEARCH, label: 'Search' },
+  ];
   const currentLabel = options.find((o) => o.id === tab)?.label ?? '';
   const topic = TOPICS.find((t) => t.id === tab);
   const canSearch = query.trim() !== '' && !results.loading && wait === 0;
 
   return (
-    <SlidePanel id='news' edge={30} side='left' placement={styles.newsFeed}>
+    <SlidePanel id="news" edge={30} side="left" placement={styles.newsFeed}>
       <div className={styles.boxTitle}>News</div>
 
       <div className={styles.newsBar}>
         <div className={styles.statusFilter} ref={menuRef}>
           <button
-            type='button'
+            type="button"
             className={`${styles.titleButton} ${styles.smallButton}`}
             aria-expanded={menuOpen}
-            aria-haspopup='menu'
+            aria-haspopup="menu"
             onClick={() => setMenuOpen(!menuOpen)}
           >
             {currentLabel} {menuOpen ? '▴' : '▾'}
           </button>
           {menuOpen && (
-            <div className={`${styles.dropdownMenu} ${styles.newsMenu}`} role='menu'>
+            <div className={`${styles.dropdownMenu} ${styles.newsMenu}`} role="menu">
               {options.map((o) => (
                 <button
                   key={o.id}
-                  type='button'
-                  role='menuitemradio'
+                  type="button"
+                  role="menuitemradio"
                   aria-checked={o.id === tab}
                   className={`${styles.dropdownItem} ${styles.newsOption} ${o.id === tab ? styles.newsOptionActive : ''}`}
                   onClick={() => {
@@ -206,17 +227,21 @@ export function NewsFeed() {
         {tab === SEARCH && (
           <form className={styles.newsSearchForm} onSubmit={runSearch}>
             <input
-              id='news_search'
-              name='news_search'
-              type='search'
+              id="news_search"
+              name="news_search"
+              type="search"
               className={styles.searchInput}
-              placeholder='Search keyword…'
-              aria-label='Search the Federal Register'
+              placeholder="Search keyword…"
+              aria-label="Search the Federal Register"
               maxLength={80}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <button type='submit' className={`${styles.titleButton} ${styles.smallButton}`} disabled={!canSearch}>
+            <button
+              type="submit"
+              className={`${styles.titleButton} ${styles.smallButton}`}
+              disabled={!canSearch}
+            >
               {wait > 0 ? `Search (${wait}s)` : 'Search'}
             </button>
           </form>
@@ -248,7 +273,7 @@ export function NewsFeed() {
               key={searched}
               title={`Results for “${searched}”`}
               feed={results}
-              errorText='Search failed. Try again in a moment.'
+              errorText="Search failed. Try again in a moment."
             />
           ))}
       </div>

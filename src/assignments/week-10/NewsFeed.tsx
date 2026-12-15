@@ -16,6 +16,6 @@ export function NewsFeed() {
           </div>
         </div>
       </div>
-      </SlidePanel>
+    </SlidePanel>
   );
 }

@@ -34,7 +34,7 @@ interface MapInteractivity {
 }
 
 // zooms so the requested sites fill the middle 60% of the screen (20% padding per side)
-function MapController({ focusRequest}: { focusRequest: FocusRequest | null}) {
+function MapController({ focusRequest }: { focusRequest: FocusRequest | null }) {
   const map = useMap();
   useEffect(() => {
     if (!focusRequest) return;
@@ -56,23 +56,42 @@ function MapController({ focusRequest}: { focusRequest: FocusRequest | null}) {
 }
 
 export function MapBase({
-  setcurrentSelectedSite, setconLoading, compareMode, selectedSites, toggleSelectedSite, currentSelectedSite,
-  focusRequest, statusFilter, timeFilter, pinGroups, setPinGroups, activeGroup, setActiveGroup, pinsActive, onPinSelection,
-  onHoverSite, onHoverEnd, setAutoSite,
+  setcurrentSelectedSite,
+  setconLoading,
+  compareMode,
+  selectedSites,
+  toggleSelectedSite,
+  currentSelectedSite,
+  focusRequest,
+  statusFilter,
+  timeFilter,
+  pinGroups,
+  setPinGroups,
+  activeGroup,
+  setActiveGroup,
+  pinsActive,
+  onPinSelection,
+  onHoverSite,
+  onHoverEnd,
+  setAutoSite,
 }: MapInteractivity) {
   return (
     <MapContainer
       center={[40.21887105614659, -74.75486710687716]}
       zoom={10}
       scrollWheelZoom={true}
-      style={{ width: '100%', height: '100%', cursor: compareMode && pinsActive ? "url('/spillovercursor.png') 16 16, crosshair" : 'auto'}}
+      style={{
+        width: '100%',
+        height: '100%',
+        cursor: compareMode && pinsActive ? "url('/spillovercursor.png') 16 16, crosshair" : 'auto',
+      }}
       preferCanvas={true}
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-            <Polygons
+      <Polygons
         setcurrentSelectedSite={setcurrentSelectedSite}
         setconLoading={setconLoading}
         compareMode={compareMode}

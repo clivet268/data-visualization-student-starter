@@ -200,9 +200,21 @@ async function fetchEpaSummary(epaId: string, signal: AbortSignal): Promise<Site
 }
 
 export function Polygons({
-  setcurrentSelectedSite, setconLoading, compareMode, selectedSites, toggleSelectedSite, currentSelectedSite,
-  focusRequest, statusFilter, timeFilter, pinGroups, pinsActive, onPinSelection,
-  onHoverSite, onHoverEnd, setAutoSite,
+  setcurrentSelectedSite,
+  setconLoading,
+  compareMode,
+  selectedSites,
+  toggleSelectedSite,
+  currentSelectedSite,
+  focusRequest,
+  statusFilter,
+  timeFilter,
+  pinGroups,
+  pinsActive,
+  onPinSelection,
+  onHoverSite,
+  onHoverEnd,
+  setAutoSite,
 }: MapInteractivity) {
   const map = useMap();
   const [geoData, setGeoData] = useState<FeatureCollection | null>(null);
@@ -220,7 +232,7 @@ export function Polygons({
   const hoverTimer = useRef<number | undefined>(undefined);
   const boxes = useMemo<(BBox | null)[]>(
     () => (geoData ? geoData.features.map((f) => (f.geometry ? bboxOf(f.geometry) : null)) : []),
-    [geoData]
+    [geoData],
   );
 
   const currentId = currentSelectedSite?.siteProperties.EPA_ID;
@@ -235,7 +247,7 @@ export function Polygons({
       const picked = id && (selectedSites.has(id) || (!compareMode && id === currentId));
       return show(picked ? SELECTED_STYLE : styleSite(feature));
     },
-    [selectedSites, currentId, compareMode, flash, statusFilter, timeFilter]
+    [selectedSites, currentId, compareMode, flash, statusFilter, timeFilter],
   );
 
   const loadSite = (epaId: string) => {
@@ -255,12 +267,12 @@ export function Polygons({
   };
 
   useEffect(() => {
-  fetch(`${baseUrl}data/Superfunds.geojson`)
-    .then((res: Response) => res.json())
-    .then((geojson) => {
-      setGeoData(geojson as FeatureCollection);
-    });
-}, []);
+    fetch(`${baseUrl}data/Superfunds.geojson`)
+      .then((res: Response) => res.json())
+      .then((geojson) => {
+        setGeoData(geojson as FeatureCollection);
+      });
+  }, []);
 
   // slow blue flash on whatever was just focused, in any mode
   useEffect(() => {
@@ -316,7 +328,10 @@ export function Polygons({
       const idx = nearestBox(boxes, c.lat, c.lng, (i) => {
         const b = boxes[i]!;
         return (
-          b[0] <= v.getEast() && b[2] >= v.getWest() && b[1] <= v.getNorth() && b[3] >= v.getSouth() &&
+          b[0] <= v.getEast() &&
+          b[2] >= v.getWest() &&
+          b[1] <= v.getNorth() &&
+          b[3] >= v.getSouth() &&
           siteMatchesFilters(geoData.features[i].properties, sf, tf)
         );
       });
@@ -370,11 +385,5 @@ export function Polygons({
     });
   };
 
-  return (
-    <GeoJSON
-      data={geoData}
-      onEachFeature={handleSelectSite}
-      style={styleWithSelection}
-    />
-  );
+  return <GeoJSON data={geoData} onEachFeature={handleSelectSite} style={styleWithSelection} />;
 }

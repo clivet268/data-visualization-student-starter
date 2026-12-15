@@ -187,8 +187,18 @@ async function fetchEpaSummary(epaId: string, signal: AbortSignal): Promise<Site
 }
 
 export function Polygons({
-  setcurrentSelectedSite, setconLoading, compareMode, selectedSites, toggleSelectedSite, currentSelectedSite,
-  focusRequest, statusFilter, timeFilter, pins, pinsActive, onPinSelection,
+  setcurrentSelectedSite,
+  setconLoading,
+  compareMode,
+  selectedSites,
+  toggleSelectedSite,
+  currentSelectedSite,
+  focusRequest,
+  statusFilter,
+  timeFilter,
+  pins,
+  pinsActive,
+  onPinSelection,
 }: MapInteractivity) {
   const [geoData, setGeoData] = useState<FeatureCollection | null>(null);
   const [flash, setFlash] = useState<{ ids: Set<string>; on: boolean } | null>(null);
@@ -213,7 +223,7 @@ export function Polygons({
       const picked = id && (selectedSites.has(id) || (!compareMode && id === currentId));
       return show(picked ? SELECTED_STYLE : styleSite(feature));
     },
-    [selectedSites, currentId, compareMode, flash, statusFilter, timeFilter]
+    [selectedSites, currentId, compareMode, flash, statusFilter, timeFilter],
   );
 
   const loadSite = (epaId: string) => {
@@ -233,12 +243,12 @@ export function Polygons({
   };
 
   useEffect(() => {
-  fetch(`${baseUrl}data/Superfunds.geojson`)
-    .then((res: Response) => res.json())
-    .then((geojson) => {
-      setGeoData(geojson as FeatureCollection);
-    });
-}, []);
+    fetch(`${baseUrl}data/Superfunds.geojson`)
+      .then((res: Response) => res.json())
+      .then((geojson) => {
+        setGeoData(geojson as FeatureCollection);
+      });
+  }, []);
 
   // slow blue flash on whatever was just focused, in any mode
   useEffect(() => {
@@ -311,11 +321,5 @@ export function Polygons({
     });
   };
 
-  return (
-    <GeoJSON
-      data={geoData}
-      onEachFeature={handleSelectSite}
-      style={styleWithSelection}
-    />
-  );
+  return <GeoJSON data={geoData} onEachFeature={handleSelectSite} style={styleWithSelection} />;
 }

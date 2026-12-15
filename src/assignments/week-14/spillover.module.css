@@ -1,0 +1,1175 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=IBM+Plex+Mono:wght@500;700&family=Inter:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap');
+
+:root {
+  /*https://coolors.co/bee9e8-62b6cb-1b4965-cae9ff-5fa8d3*/
+  /*^^^ ive found it very handy -268*/
+  --frozen-water: #bee9e8ff;
+  --yale-blue: #1b4965ff;
+  --more-pale-sky: #e0eaffff;
+  --fresh-sky: #5fa8d3ff;
+  --jet-black: #0c2331ff;
+  --blue-bell: #3698d9ff;
+  --windowborder: 3px;
+  /* tabs: slightly darker than the title-button blues */
+  --tab-bg: color-mix(in srgb, var(--yale-blue) 80%, black);
+  --tab-bg-hover: color-mix(in srgb, var(--yale-blue) 90%, white);
+
+  /* zoom buttons (transparent background, so foreground only) */
+  --zoom-fg: var(--panel-ink);
+  --zoom-fg-hover: var(--fresh-sky);
+
+  /* collapse tabs on the side panels */
+  --slide-toggle-bg: var(--yale-blue);
+  --slide-toggle-fg: var(--light-text);
+  --slide-toggle-border: var(--fresh-sky);
+  --slide-toggle-bg-hover: var(--blue-bell);
+
+  /* charts */
+  --chart-slice-stroke: #ffffffff;
+
+  /* reused constants */
+  --slide-duration: 0.3s;
+  --fade-duration: 0.25s;
+  --ui-ghost-opacity: 0.5;
+  --group-btn-hover: #ffffff26;
+  --pin-bg: #ff5a36ff;
+  --pin-border: #ffffffff;
+  --pin-shadow: #0c233199;
+  --pin-region: #ff5a36ff;
+  --pin-region-inactive: #7a8f9cff;
+  --pin-bg-inactive: #7a8f9cff;
+  --title-compact-scale: 0.55; /* was 0.67 haha 67 */ /*haha 67*/
+  --group-divider: #ffffff40;
+
+  --chart-dim-opacity: 0.3;
+  --chart-spot-glow: #ffffffe6;
+  --chart-transition: 0.15s;
+  --tip-z: 2000;
+  --tip-line: var(--yale-blue);
+  --tip-line-halo: #ffffffe6;
+  --count-bg: #ffffff26;
+  --light-text: var(--more-pale-sky);
+
+  /* ---- theme tokens (Tidewater values; see THEMES below) ---- */
+  --panel-ink: var(--jet-black); /* text on panels */
+  --box-body: #9cb9cc; /* content box body */
+  --edge-hi: var(--fresh-sky); /* bevel: top + left */
+  --edge-lo: var(--yale-blue); /* bevel: bottom + right, box borders */
+  --active-bg: var(--fresh-sky); /* pressed / selected buttons */
+  --active-ink: var(--jet-black);
+  --c1: #3698d9; /* chart colours, used before the d3 defaults */
+  --c2: #62b6cb;
+  --c3: #1b4965;
+  --c4: #7399b2;
+  /* flared corners: --rs panels and buttons, --rm small boxes, --rt title bar, --th scrollbar thumb */
+  --rs: 20px 0 20px 0;
+  --rm: 10px 0 10px 0;
+  --rt: 40px 0 40px 0;
+  --th: 8px 0 8px 0;
+  --font: Inter, system-ui, sans-serif;
+  --tile-filter: none;
+}
+
+/* ================= THEMES =================
+   Tidewater is the default (the :root block above). A theme only overrides variables; the component rules
+   below never name a colour or a corner shape directly.
+   --frozen-water panels      --jet-black title bar + headers   --yale-blue buttons
+   --fresh-sky accent         --blue-bell button hover          --light-text text on dark parts
+   --panel-ink text on panels --box-body content boxes          --edge-hi / --edge-lo bevel edges
+   --rs panel / button corners  --rm small boxes  --rt title bar  --th scrollbar thumb
+   --c1..--c4 chart colours   --tile-filter tints the OSM tiles  --font typeface */
+:root[data-theme='midnight'] {
+  --frozen-water: #0e1a2e;
+  --jet-black: #050a14;
+  --yale-blue: #0f2c4d;
+  --fresh-sky: #19d3f3;
+  --blue-bell: #1b4a7a;
+  --light-text: #9ff3ff;
+  --panel-ink: #cfe8ff;
+  --box-body: #13233f;
+  --edge-hi: #19d3f3;
+  --edge-lo: #0a3a5a;
+  --c1: #19d3f3;
+  --c2: #7a6cff;
+  --c3: #ff4fa3;
+  --c4: #2de2a6;
+  --windowborder: 2px;
+  --rs: 10px 0 10px 0;
+  --rm: 5px 0 5px 0;
+  --rt: 24px 0 24px 0;
+  --th: 8px 0 8px 0;
+  --font: 'Space Grotesk', system-ui, sans-serif;
+  --tile-filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.7);
+}
+
+:root[data-theme='field'] {
+  --frozen-water: #efe6d2;
+  --jet-black: #2b2118;
+  --yale-blue: #8a3b1d;
+  --fresh-sky: #c0612f;
+  --blue-bell: #a84a24;
+  --light-text: #f6ead2;
+  --panel-ink: #2b2118;
+  --box-body: #f8f1e1;
+  --edge-hi: #c9a66b;
+  --edge-lo: #6b4a2a;
+  --c1: #8a3b1d;
+  --c2: #c9a66b;
+  --c3: #4f6b52;
+  --c4: #2b2118;
+  --windowborder: 2px;
+  --rs: 0 14px 0 14px;
+  --rm: 0 7px 0 7px;
+  --rt: 0 30px 0 30px;
+  --th: 0 8px 0 8px;
+  --font: Fraunces, Georgia, serif;
+  --tile-filter: sepia(0.45) saturate(0.8) contrast(0.95);
+}
+
+:root[data-theme='topo'] {
+  --frozen-water: #cfe3c2;
+  --jet-black: #14301f;
+  --yale-blue: #2f6b3c;
+  --fresh-sky: #7fb069;
+  --blue-bell: #3f8a50;
+  --light-text: #eaf6d6;
+  --panel-ink: #14301f;
+  --box-body: #e6f0d8;
+  --edge-hi: #7fb069;
+  --edge-lo: #2f6b3c;
+  --c1: #2f6b3c;
+  --c2: #a7c957;
+  --c3: #bc6c25;
+  --c4: #386641;
+  --windowborder: 3px;
+  --rs: 24px 0 24px 0;
+  --rm: 12px 0 12px 0;
+  --rt: 50px 0 50px 0;
+  --th: 8px 0 8px 0;
+  --font: Inter, system-ui, sans-serif;
+  --tile-filter: sepia(0.25) hue-rotate(35deg) saturate(0.9);
+}
+
+:root[data-theme='blueprint'] {
+  --frozen-water: #12408a;
+  --jet-black: #0a2a5e;
+  --yale-blue: #0a2a5e;
+  --fresh-sky: #9fc8ff;
+  --blue-bell: #1d5db8;
+  --light-text: #ffffff;
+  --panel-ink: #eaf3ff;
+  --box-body: #1650a5;
+  --edge-hi: #9fc8ff;
+  --edge-lo: #061a3d;
+  --c1: #ffffff;
+  --c2: #9fc8ff;
+  --c3: #5d9bff;
+  --c4: #cfe3ff;
+  --windowborder: 2px;
+  --rs: 0 12px 0 12px;
+  --rm: 0 6px 0 6px;
+  --rt: 0 28px 0 28px;
+  --th: 0 8px 0 8px;
+  --font: 'IBM Plex Mono', ui-monospace, monospace;
+  --tile-filter: invert(1) hue-rotate(180deg) sepia(0.4) hue-rotate(170deg) brightness(0.85)
+    contrast(0.95);
+}
+
+:root[data-theme='ember'] {
+  --frozen-water: #2a1210;
+  --jet-black: #120606;
+  --yale-blue: #7a2410;
+  --fresh-sky: #ff8008;
+  --blue-bell: #a3330f;
+  --light-text: #ffdfbf;
+  --panel-ink: #ffe8d0;
+  --box-body: #3a1a16;
+  --edge-hi: #ff8008;
+  --edge-lo: #5a1a0c;
+  --c1: #ff8008;
+  --c2: #ffc371;
+  --c3: #d1411e;
+  --c4: #8c3b2a;
+  --windowborder: 3px;
+  --rs: 30px 0 30px 0;
+  --rm: 15px 0 15px 0;
+  --rt: 60px 0 60px 0;
+  --th: 8px 0 8px 0;
+  --font: Fraunces, Georgia, serif;
+  --tile-filter: invert(1) grayscale(0.5) sepia(0.8) brightness(0.8) contrast(0.9);
+}
+
+:root[data-theme='dusk'] {
+  --frozen-water: #d9cdf5;
+  --jet-black: #1d1233;
+  --yale-blue: #5b3fa0;
+  --fresh-sky: #ff7ab8;
+  --blue-bell: #7650c2;
+  --light-text: #f3eaff;
+  --panel-ink: #1d1233;
+  --box-body: #efe8ff;
+  --edge-hi: #ff7ab8;
+  --edge-lo: #5b3fa0;
+  --c1: #5b3fa0;
+  --c2: #ff7ab8;
+  --c3: #3a2a7a;
+  --c4: #9d7be0;
+  --windowborder: 3px;
+  --rs: 0 20px 0 20px;
+  --rm: 0 10px 0 10px;
+  --rt: 0 40px 0 40px;
+  --th: 0 8px 0 8px;
+  --font: 'Space Grotesk', system-ui, sans-serif;
+  --tile-filter: hue-rotate(250deg) saturate(0.6) brightness(1.03);
+}
+
+/* map tiles take the theme's tint (Tidewater has none) */
+:global(.leaflet-tile-pane) {
+  filter: var(--tile-filter, none);
+}
+
+.spilloverlay {
+  pointer-events: auto;
+  font-family: var(--font);
+}
+
+/* ---------- title bar ---------- */
+.titleBar {
+  display: grid;
+  background: var(--jet-black);
+  color: var(--light-text);
+  width: 100%;
+  height: 10%;
+  position: absolute;
+  box-sizing: border-box;
+  grid-template-columns: 250px minmax(0, 1fr) 20%;
+  transition:
+    transform var(--slide-duration) ease,
+    visibility 0s;
+}
+
+.title {
+  justify-content: center;
+  align-content: center;
+  font-size: 40px;
+  margin: 10px;
+  margin-left: 30px;
+  display: grid;
+  place-items: center;
+  width: 200px;
+}
+
+/* ---------- side panel placement ---------- */
+.newsFeed {
+  width: 30%;
+  height: 40%;
+  top: 10%;
+}
+
+.siteSummary {
+  left: 75%;
+  width: 25%;
+  height: 60%;
+  top: 10%;
+}
+
+/* ---------- shared panel ---------- */
+.nicebox {
+  padding: 3px;
+  border-radius: var(--rs);
+  border-top: var(--windowborder) solid var(--edge-hi);
+  border-left: var(--windowborder) solid var(--edge-hi);
+  border-bottom: var(--windowborder) solid var(--edge-lo);
+  border-right: var(--windowborder) solid var(--edge-lo);
+}
+.titleBar.nicebox {
+  border-radius: var(--rt);
+}
+/* shared panel: must stay BELOW .nicebox so its padding wins */
+.panel {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  box-sizing: border-box;
+  background: var(--frozen-water);
+  color: var(--panel-ink);
+  padding: 12px;
+  overflow: hidden;
+}
+.panel a {
+  color: var(--panel-ink);
+}
+.statsPanel {
+  left: 0;
+  bottom: 0;
+  width: 30%;
+  height: 50%;
+}
+
+/* pinned title, never scrolls */
+.boxTitle {
+  flex: 0 0 auto;
+  margin: 0 0 8px 0;
+  padding: 10px 14px;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--light-text);
+  background-color: var(--jet-black);
+  border-radius: var(--rs);
+  border-bottom: var(--windowborder) solid var(--fresh-sky);
+  border-right: var(--windowborder) solid var(--fresh-sky);
+}
+
+.boxSubtitle {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+/* scrolling area under the title */
+.boxScroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* ---------- content boxes ---------- */
+.contentbox {
+  border: var(--windowborder) solid var(--edge-lo);
+  border-radius: var(--rm);
+  display: grid;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.contentboxname {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 12px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--light-text);
+  background-color: var(--jet-black);
+  justify-content: center;
+}
+.contentboxvalue {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  background-color: var(--box-body);
+}
+
+/* label/value rows inside a .contentboxvalue */
+.contentrow {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  gap: 8px;
+  padding: 3px 0;
+}
+.contentlabel {
+  font-weight: 600;
+  color: var(--panel-ink);
+}
+.contentdata {
+  overflow-wrap: anywhere;
+}
+
+.contentlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.contentlistitem {
+  padding: 3px 0;
+  border-top: 1px solid var(--edge-lo);
+}
+.contentlistitem:first-child {
+  border-top: none;
+}
+
+.muted {
+  color: var(--panel-ink);
+  opacity: 0.75;
+}
+
+/* ---------- title bar controls ---------- */
+.titleControls {
+  --tb-scale: 1;
+  --tb-font: 1.1rem;
+  grid-column: 2 / -1;
+  margin-right: 24px; /* keeps the last button off the flared corner */
+  min-width: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: calc(12px * var(--tb-scale));
+}
+.titleControls > * {
+  flex: 0 0 auto;
+}
+.titleControls.titleCompact {
+  --tb-scale: var(--title-compact-scale);
+  --tb-font: 0.92rem;
+}
+
+/* same look as .boxTitle, flared top-left / bottom-right */
+.titleButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: 7px 18px;
+  color: var(--light-text);
+  background-color: var(--yale-blue);
+  border: none;
+  border-bottom: 3px solid var(--fresh-sky);
+  border-radius: var(--rs);
+  cursor: pointer;
+}
+.titleButton:hover {
+  background-color: var(--blue-bell);
+}
+.titleButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background-color: var(--yale-blue);
+}
+.titleButtonActive {
+  background-color: var(--active-bg);
+  color: var(--active-ink);
+  border-bottom-color: var(--light-text);
+}
+
+.statusFilter {
+  position: relative;
+}
+.dropdownMenu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 6px;
+  z-index: 10;
+  min-width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 0;
+  color: var(--panel-ink);
+  background: var(--frozen-water);
+  border: var(--windowborder) solid var(--edge-lo);
+  border-radius: var(--rm);
+}
+.dropdownItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dropdownItem:hover {
+  background: var(--box-body);
+}
+
+/* wavy container: its overflow clips the inner buttons' hover/active fills to its shape */
+.titleGroup {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--yale-blue);
+  border-bottom: 3px solid var(--fresh-sky);
+  border-radius: var(--rs);
+}
+.groupButton {
+  flex: 1 1 auto;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: 7px calc(18px * var(--tb-scale, 1));
+  color: var(--light-text);
+  background: none;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.groupButton + .groupButton {
+  border-left: 2px solid var(--group-divider);
+}
+.groupButton:focus-visible {
+  outline: 2px solid var(--light-text);
+  outline-offset: -4px;
+}
+.groupButton:hover:not(:disabled) {
+  background-color: var(--group-btn-hover);
+}
+.groupButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+/*TODO double check -268*/
+.groupButton.groupButtonActive,
+.groupButton.groupButtonActive:hover:not(:disabled) {
+  background-color: var(--active-bg);
+  color: var(--active-ink);
+}
+
+.countSlot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 2.2em;
+  margin-left: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--count-bg);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+/* ---------- tabs and zoom ---------- */
+.tabBar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.tabBar .titleButton {
+  font-size: 0.9rem;
+  padding: 5px 16px;
+  background-color: var(--tab-bg);
+}
+.tabBar .titleButton:hover {
+  background-color: var(--tab-bg-hover);
+}
+.tabBar .titleButton.titleButtonActive {
+  background-color: var(--active-bg);
+}
+
+.zoomControls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.zoomButton {
+  font: inherit;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 2px 8px;
+  color: var(--zoom-fg);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.zoomButton:hover:not(:disabled) {
+  color: var(--zoom-fg-hover);
+}
+.zoomButton:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.zoomLevel {
+  min-width: 2.2em;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--zoom-fg);
+}
+
+/* ---------- chart area fills the panel; it only scrolls when zoomed ---------- */
+.boxFill {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.contentbox.contentboxfill {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-bottom: 0;
+}
+.contentboxfill .contentboxname {
+  flex: 0 0 auto;
+}
+.chartViewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.chartViewport svg {
+  display: block;
+}
+.chartViewport .muted {
+  padding: 6px 10px;
+}
+
+/* .contentbox turned sideways: |title| label: value  label: value */
+.contentbox.contentboxhorizontal {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  flex: 1 1 auto;
+  margin-bottom: 0;
+}
+.contentboxhorizontal .contentboxname {
+  width: auto;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.contentboxhorizontal .contentboxvalue {
+  width: auto;
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 16px;
+}
+.contentinline {
+  white-space: nowrap;
+}
+
+/* ---------- collapsible side panels ---------- */
+/* invisible full-screen layer: holds only the arrow; the panel keeps its own placement class */
+.slideWrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--fade-duration) ease,
+    visibility 0s;
+}
+.slideWrap > .panel {
+  transition:
+    transform var(--slide-duration) ease,
+    visibility 0s;
+}
+
+.slideToggle,
+.hideTab {
+  position: absolute;
+  z-index: 3;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  color: var(--slide-toggle-fg);
+  background: var(--slide-toggle-bg);
+  border: 2px solid var(--slide-toggle-border);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.slideToggle:hover,
+.hideTab:hover {
+  background: var(--slide-toggle-bg-hover);
+}
+.slideToggle {
+  width: 26px;
+  height: 26px;
+  transition: left var(--slide-duration) ease;
+}
+.slideLeft .slideToggle {
+  border-radius: 0 10px 10px 0;
+}
+.slideRight .slideToggle {
+  border-radius: 10px 0 0 10px;
+}
+
+.slideLeft.slideCollapsed > .panel,
+.slideRight.slideCollapsed > .panel {
+  visibility: hidden; /* hidden only after the slide finishes */
+  transition:
+    transform var(--slide-duration) ease,
+    visibility 0s linear var(--slide-duration);
+}
+.slideLeft.slideCollapsed > .panel {
+  transform: translateX(-100%);
+}
+.slideRight.slideCollapsed > .panel {
+  transform: translateX(100%);
+}
+
+/* ---------- hide UI: title bar slides up, the tab stays ---------- */
+.uiHidden .slideWrap {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--fade-duration) ease,
+    visibility 0s linear var(--fade-duration);
+}
+.uiHidden .titleBar {
+  transform: translateY(-100%);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform var(--slide-duration) ease,
+    visibility 0s linear var(--slide-duration);
+}
+
+.hideTab {
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 22px;
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+  transition:
+    top var(--slide-duration) ease,
+    opacity var(--fade-duration) ease;
+}
+.hideTabHidden {
+  top: 0;
+  opacity: var(--ui-ghost-opacity);
+}
+
+/* ---------- draggable pin (Leaflet divIcon) ---------- */
+.pin {
+  box-sizing: border-box;
+  background: var(--pin-bg);
+  border: 3px solid var(--pin-border);
+  border-radius: 50%;
+  box-shadow: 0 0 4px var(--pin-shadow);
+  cursor: grab;
+}
+
+/* ---------- chart hover focus ---------- */
+.chartSvg .seg {
+  cursor: pointer;
+  transition: opacity var(--chart-transition) ease;
+}
+.chartFocus .seg:not(.spot) {
+  opacity: var(--chart-dim-opacity);
+}
+.spot {
+  pointer-events: none;
+  filter: drop-shadow(0 0 5px var(--chart-spot-glow));
+}
+
+/* ---------- chart tooltip (portal on <body>) ---------- */
+.chartTip {
+  position: fixed;
+  z-index: var(--tip-z);
+  left: 0;
+  top: 0;
+  visibility: hidden; /* the layout pass reveals it once it is placed */
+  width: max-content;
+  min-width: 300px;
+  max-width: 420px;
+  box-sizing: border-box;
+  padding: 8px;
+  pointer-events: none;
+  color: var(--panel-ink);
+  background: var(--frozen-water);
+  font-family: var(--font);
+}
+.chartTipPinned {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.tipTitle {
+  margin-bottom: 6px;
+  padding: 6px 12px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--light-text);
+  background-color: var(--yale-blue);
+  border-bottom: 3px solid var(--fresh-sky);
+  border-radius: var(--rm);
+}
+.tipClose {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 1;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--light-text);
+}
+.chartTip .contentbox {
+  margin-bottom: 0;
+}
+.miniPie {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.miniPie ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.8rem;
+}
+.miniPieSwatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+}
+
+.tipLines {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: calc(var(--tip-z) - 1);
+}
+.tipLine {
+  stroke: var(--tip-line);
+  stroke-width: 2;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 2px var(--tip-line-halo));
+}
+.tipDot {
+  fill: var(--tip-line);
+  stroke: var(--tip-line-halo);
+  stroke-width: 2;
+}
+
+/* ---------- bucket entry + unit dropdown ---------- */
+.bucketControls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.searchInput,
+.bucketInput {
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--light-text);
+  background: var(--tab-bg);
+  border: none;
+  border-bottom: 3px solid var(--fresh-sky);
+  border-radius: var(--rm);
+}
+.bucketInput {
+  width: 3.2em;
+  padding: 4px 5px;
+  font-weight: 600;
+  text-align: center;
+}
+.searchInput:focus,
+.bucketInput:focus {
+  outline: 2px solid var(--tab-bg-hover);
+  outline-offset: 1px;
+}
+
+/* ---------- link styled as a button ---------- */
+.smallButton {
+  font-size: 0.9rem;
+  padding: 5px 16px;
+}
+.panel a.titleButton {
+  color: var(--light-text);
+  text-decoration: none;
+  justify-self: start;
+}
+.panel a.titleButton:hover {
+  background-color: var(--blue-bell);
+}
+/* ---------- loading spinner + text-fill progress bar (Compare Sites title) ---------- */
+.spinner {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 0.9em;
+  height: 0.9em;
+  margin-left: 10px;
+  vertical-align: -0.1em;
+  border: 2px solid var(--group-divider);
+  border-top-color: var(--light-text);
+  border-radius: 50%;
+  animation: spinnerTurn 0.8s linear infinite;
+}
+@keyframes spinnerTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+/* Two copies of the same text: dark on light underneath, light on dark in .progressFill. Both are clipped
+   with the same clip-path (set inline), so the colour flips mid-glyph exactly at the fill edge. One CSS
+   transition drives it; no per-frame JS. */
+.progress {
+  position: relative;
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 6.5em;
+  margin-left: 10px;
+  padding: 0 10px;
+  vertical-align: middle;
+  overflow: hidden;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+  color: var(--panel-ink);
+  background: var(--box-body);
+  border-bottom: 3px solid var(--fresh-sky);
+  border-radius: var(--rm);
+}
+.progressText {
+  display: block;
+  text-align: center;
+  white-space: nowrap;
+}
+.progressFill {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--light-text);
+  background: var(--yale-blue);
+  transition: clip-path var(--slide-duration) ease;
+}
+
+/* ---------- news tabs + search ---------- */
+.searchInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 5px 12px;
+}
+.searchInput::placeholder {
+  color: var(--light-text);
+  opacity: 0.6;
+}
+/* ---------- news dropdown + entries ---------- */
+.newsBar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.newsBar .statusFilter {
+  flex: 0 0 auto;
+}
+.newsMenu {
+  max-height: 14em;
+  overflow-y: auto;
+}
+.newsOption,
+.themeOption,
+.unitOption {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  width: 100%;
+}
+.unitOption {
+  text-transform: capitalize;
+}
+.newsOptionActive,
+.themeOptionActive,
+.unitOptionActive {
+  background: var(--box-body);
+  font-weight: 700;
+}
+.newsSearchForm {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.newsItem:last-child {
+  margin-bottom: 0;
+}
+.newsItem .contentboxname {
+  font-size: 0.85rem;
+  padding: 4px 12px;
+}
+.newsFeed a.newsLink {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.newsFeed a.newsLink:hover {
+  text-decoration: underline;
+}
+.pin.pinInactive {
+  background: var(--pin-bg-inactive);
+}
+.newsMore {
+  margin-top: 8px;
+}
+.newsList > .muted {
+  margin-bottom: 8px;
+}
+
+/* ---------- lat/long entry in the title bar ---------- */
+.coordInput {
+  box-sizing: border-box;
+  font: inherit;
+  font-weight: 600;
+  color: var(--light-text);
+  background: none;
+  border: none;
+  border-left: 2px solid var(--group-divider);
+  border-radius: 0;
+}
+.coordInput::placeholder {
+  color: var(--light-text);
+  opacity: 0.6;
+}
+.coordInput:focus {
+  outline: 2px solid var(--light-text);
+  outline-offset: -4px;
+}
+/* ---------- theme menu ---------- */
+.dropdownMenuRight {
+  left: auto;
+  right: 0;
+}
+
+/* ---------- Leaflet zoom buttons (bottom right), themed ---------- */
+:global(.leaflet-container .leaflet-control-zoom.leaflet-bar) {
+  overflow: hidden;
+  border: none;
+  border-bottom: 3px solid var(--fresh-sky);
+  border-radius: var(--rm);
+}
+:global(.leaflet-container .leaflet-control-zoom.leaflet-bar a) {
+  color: var(--light-text);
+  background-color: var(--yale-blue);
+  border-bottom: 1px solid var(--group-divider);
+  border-radius: 0;
+}
+:global(.leaflet-container .leaflet-control-zoom.leaflet-bar a:hover) {
+  background-color: var(--blue-bell);
+}
+:global(.leaflet-container .leaflet-control-zoom.leaflet-bar a.leaflet-disabled) {
+  background-color: var(--yale-blue);
+  opacity: 0.45;
+}
+.themeSwatch {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--edge-lo);
+  border-radius: var(--th);
+}
+
+/* ---------- scrollbars: flared thumb with the accent underline, dark inset track ---------- */
+:is(.boxScroll, .chartViewport, .newsMenu)::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+:is(.boxScroll, .chartViewport, .newsMenu)::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.22);
+  border-radius: var(--rm);
+}
+:is(.boxScroll, .chartViewport, .newsMenu)::-webkit-scrollbar-thumb {
+  background: var(--yale-blue);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-bottom: 4px solid var(--fresh-sky);
+  border-radius: var(--th);
+}
+:is(.boxScroll, .chartViewport, .newsMenu)::-webkit-scrollbar-thumb:hover {
+  background: var(--fresh-sky);
+  background-clip: padding-box;
+}
+:is(.boxScroll, .chartViewport, .newsMenu)::-webkit-scrollbar-corner {
+  background: transparent;
+}
+/* Chrome ignores ::-webkit-scrollbar once scrollbar-color is set, so this is for Firefox only */
+@supports not selector(::-webkit-scrollbar) {
+    :is(.boxScroll, .chartViewport, .newsMenu) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--yale-blue) rgba(0, 0, 0, 0.22);
+  }
+}
+
+/* ---------- title bar fit: font and side padding shrink in compact mode ---------- */
+.titleControls .titleButton,
+.titleControls .groupButton,
+.titleControls .coordInput {
+  font-size: var(--tb-font);
+}
+.titleControls .titleButton {
+  padding: 7px calc(18px * var(--tb-scale));
+}
+.titleControls .coordInput {
+  width: 4.2em;
+  padding: 7px calc(9px * var(--tb-scale));
+}
+.titleControls .themeButton {
+  font-size: calc(var(--tb-font) - 1px);
+}
+
+/* ---------- document timeline (site summary) ---------- */
+.docTimeline {
+  list-style: none;
+  margin: 8px 0 0 6px;
+  padding: 0 0 0 16px;
+  border-left: 3px solid var(--edge-lo);
+}
+.docYear {
+  margin: 12px 0 2px;
+  font-weight: 700;
+  color: var(--panel-ink);
+}
+.docYear:first-child {
+  margin-top: 0;
+}
+.docItem {
+  position: relative;
+  padding: 3px 0 8px;
+}
+/* dot on the line: 16px padding + half the 3px line + half its own width */
+.docItem::before {
+  content: '';
+  position: absolute;
+  left: -24px;
+  top: 8px;
+  box-sizing: border-box;
+  width: 13px;
+  height: 13px;
+  background: var(--fresh-sky);
+  border: 2px solid var(--edge-lo);
+  border-radius: 50%;
+}
+.docMeta {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+.panel a.docLink {
+  display: block;
+  margin: 1px 0;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.panel a.docLink:hover {
+  text-decoration: underline;
+}
+

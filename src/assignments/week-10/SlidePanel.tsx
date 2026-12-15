@@ -48,7 +48,10 @@ export function SlidePanel({ side, placement, children }: SlidePanelProps) {
         collapsed ? styles.slideCollapsed : '',
       ].join(' ')}
     >
-      <div ref={panelRef} className={`${styles.panel} ${placement} ${styles.spilloverlay} ${styles.nicebox}`}>
+      <div
+        ref={panelRef}
+        className={`${styles.panel} ${placement} ${styles.spilloverlay} ${styles.nicebox}`}
+      >
         {children}
       </div>
       <button

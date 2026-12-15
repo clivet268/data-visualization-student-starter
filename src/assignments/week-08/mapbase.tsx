@@ -50,8 +50,19 @@ function MapController({ focusRequest }: { focusRequest: FocusRequest | null }) 
 }
 
 export function MapBase({
-  setcurrentSelectedSite, setconLoading, compareMode, selectedSites, toggleSelectedSite, currentSelectedSite,
-  focusRequest, statusFilter, timeFilter, pins, setPins, pinsActive, onPinSelection,
+  setcurrentSelectedSite,
+  setconLoading,
+  compareMode,
+  selectedSites,
+  toggleSelectedSite,
+  currentSelectedSite,
+  focusRequest,
+  statusFilter,
+  timeFilter,
+  pins,
+  setPins,
+  pinsActive,
+  onPinSelection,
 }: MapInteractivity) {
   return (
     <MapContainer
@@ -65,7 +76,7 @@ export function MapBase({
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-            <Polygons
+      <Polygons
         setcurrentSelectedSite={setcurrentSelectedSite}
         setconLoading={setconLoading}
         compareMode={compareMode}

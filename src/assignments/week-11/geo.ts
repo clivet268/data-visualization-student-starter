@@ -43,7 +43,12 @@ export function pinAreaAcres(pins: Pin[]): number | null {
 }
 
 // removes one pin; a group left empty is deleted and the active index is kept pointing at a real group
-export function dropPin(groups: Pin[][], active: number, gi: number, i: number): { groups: Pin[][]; active: number } {
+export function dropPin(
+  groups: Pin[][],
+  active: number,
+  gi: number,
+  i: number,
+): { groups: Pin[][]; active: number } {
   const g = groups[gi].filter((_, j) => j !== i);
   if (g.length > 0) return { groups: groups.map((x, k) => (k === gi ? g : x)), active };
   const next = groups.filter((_, k) => k !== gi);
@@ -66,8 +71,10 @@ export function bboxOf(g: Geometry): BBox | null {
     if (!Array.isArray(c)) return;
     if (typeof c[0] === 'number') {
       const [x, y] = c as number[];
-      b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y);
-      b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y);
+      b[0] = Math.min(b[0], x);
+      b[1] = Math.min(b[1], y);
+      b[2] = Math.max(b[2], x);
+      b[3] = Math.max(b[3], y);
     } else c.forEach(walk);
   };
   walk(g.coordinates);
@@ -75,16 +82,28 @@ export function bboxOf(g: Geometry): BBox | null {
 }
 
 // index of the box nearest the point (distance 0 when inside it), only among boxes where ok(i) is true; -1 if none
-export function nearestBox(boxes: (BBox | null)[], lat: number, lng: number, ok: (i: number) => boolean): number {
+export function nearestBox(
+  boxes: (BBox | null)[],
+  lat: number,
+  lng: number,
+  ok: (i: number) => boolean,
+): number {
   const k = Math.cos((lat * Math.PI) / 180);
   let best = -1;
   let bestD = Infinity;
   let bestC = Infinity;
   boxes.forEach((b, i) => {
     if (!b || !ok(i)) return;
-    const d = Math.hypot(Math.max(b[0] - lng, 0, lng - b[2]) * k, Math.max(b[1] - lat, 0, lat - b[3]));
+    const d = Math.hypot(
+      Math.max(b[0] - lng, 0, lng - b[2]) * k,
+      Math.max(b[1] - lat, 0, lat - b[3]),
+    );
     const cd = Math.hypot(((b[0] + b[2]) / 2 - lng) * k, (b[1] + b[3]) / 2 - lat); // tie-break: closest centre
-    if (d < bestD || (d === bestD && cd < bestC)) { best = i; bestD = d; bestC = cd; }
+    if (d < bestD || (d === bestD && cd < bestC)) {
+      best = i;
+      bestD = d;
+      bestC = cd;
+    }
   });
   return best;
 }

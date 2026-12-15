@@ -34,18 +34,30 @@ export function Spillover() {
     const next = new Map(selectedSites);
     const enclosedIds = new Set(enclosed.map((s) => s.siteProperties.EPA_ID));
     for (const id of [...pinAdded.current]) {
-      if (!enclosedIds.has(id)) { next.delete(id); pinAdded.current.delete(id); }
+      if (!enclosedIds.has(id)) {
+        next.delete(id);
+        pinAdded.current.delete(id);
+      }
     }
     for (const s of enclosed) {
       const id = s.siteProperties.EPA_ID;
-      if (!next.has(id)) { next.set(id, s); pinAdded.current.add(id); }
+      if (!next.has(id)) {
+        next.set(id, s);
+        pinAdded.current.add(id);
+      }
     }
     setSelectedSites(next);
   };
 
-  const clearSelection = () => { setSelectedSites(new Map()); pinAdded.current.clear(); };
+  const clearSelection = () => {
+    setSelectedSites(new Map());
+    pinAdded.current.clear();
+  };
   // clearing pins keeps whatever they selected, as ordinary selections
-  const clearPins = () => { pinAdded.current.clear(); setPins([]); };
+  const clearPins = () => {
+    pinAdded.current.clear();
+    setPins([]);
+  };
 
   const focusSites = (sites: SiteData[]) => setFocusRequest({ sites, nonce: Date.now() });
 
@@ -53,8 +65,13 @@ export function Spillover() {
     <div style={{ width: '100%', height: '100%', position: 'relative' }}>
       <div
         style={{
-          position: 'absolute', top: '0px', left: '0px', zIndex: '1001',
-          width: '100%', height: '100%', pointerEvents: 'none',
+          position: 'absolute',
+          top: '0px',
+          left: '0px',
+          zIndex: '1001',
+          width: '100%',
+          height: '100%',
+          pointerEvents: 'none',
         }}
       >
         <Spilloverlay

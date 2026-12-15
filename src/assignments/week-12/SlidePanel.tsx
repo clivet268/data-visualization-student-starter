@@ -1,16 +1,34 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import styles from './spillover.module.css';
 
 type Side = 'left' | 'right';
 // edge = % of screen width: a left panel's right edge, a right panel's left edge
-interface Info { side: Side; edge: number }
+interface Info {
+  side: Side;
+  edge: number;
+}
 interface Panels {
   expanded: string | null; // id of the one expanded panel
   setExpanded: (v: string | null | ((c: string | null) => string | null)) => void;
   open: Record<string, Info>; // panels that are not collapsed
   register: (id: string, info: Info | null) => void;
 }
-const Ctx = createContext<Panels>({ expanded: null, setExpanded: () => {}, open: {}, register: () => {} });
+const Ctx = createContext<Panels>({
+  expanded: null,
+  setExpanded: () => {},
+  open: {},
+  register: () => {},
+});
 
 export function PanelProvider({ children }: { children: ReactNode }) {
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -27,7 +45,10 @@ export function PanelProvider({ children }: { children: ReactNode }) {
       return c && c.side === info.side && c.edge === info.edge ? o : { ...o, [id]: info };
     });
   }, []);
-  const value = useMemo(() => ({ expanded, setExpanded, open, register }), [expanded, open, register]);
+  const value = useMemo(
+    () => ({ expanded, setExpanded, open, register }),
+    [expanded, open, register],
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
@@ -60,14 +81,18 @@ export function SlidePanel({ id, edge, side, placement, children }: SlidePanelPr
       register(id, null);
       setExpanded((c) => (c === id ? null : c));
     },
-    [id, register, setExpanded]
+    [id, register, setExpanded],
   );
 
   // expanded panel spans from the edge of the open opposite-side panels to the screen edge, under the title bar
-  const opp = Object.entries(open).filter(([k, v]) => k !== id && v.side !== side).map(([, v]) => v.edge);
+  const opp = Object.entries(open)
+    .filter(([k, v]) => k !== id && v.side !== side)
+    .map(([, v]) => v.edge);
   const lo = side === 'left' || opp.length === 0 ? 0 : Math.max(...opp);
   const hi = side === 'right' || opp.length === 0 ? 100 : Math.min(...opp);
-  const expStyle = isExp ? { left: `${lo}%`, width: `${hi - lo}%`, top: '10%', height: '90%', zIndex: 2 } : undefined;
+  const expStyle = isExp
+    ? { left: `${lo}%`, width: `${hi - lo}%`, top: '10%', height: '90%', zIndex: 2 }
+    : undefined;
 
   // the arrow lives outside the panel (the panel clips its children), so measure where it goes
   useLayoutEffect(() => {
@@ -140,7 +165,11 @@ export function SlidePanel({ id, edge, side, placement, children }: SlidePanelPr
       <button
         type="button"
         className={styles.slideToggle}
-        style={{ left: pos.left, top: pos.top + TOGGLE_W + 4, visibility: otherExpanded ? 'hidden' : undefined }}
+        style={{
+          left: pos.left,
+          top: pos.top + TOGGLE_W + 4,
+          visibility: otherExpanded ? 'hidden' : undefined,
+        }}
         onClick={expand}
         aria-label={isExp ? 'Restore panel size' : 'Fill screen'}
         aria-pressed={isExp}

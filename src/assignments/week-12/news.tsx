@@ -58,7 +58,8 @@ function cleanList(list: unknown): NewsItem[] {
     }
     let source: string | null = null;
     if (typeof it?.source === 'string') source = it.source;
-    else if (Array.isArray(it?.agency_names)) source = it.agency_names.slice(0, 2).join(', ') || null;
+    else if (Array.isArray(it?.agency_names))
+      source = it.agency_names.slice(0, 2).join(', ') || null;
     return link && title ? [{ title, link, date, source }] : [];
   });
 }
@@ -93,7 +94,9 @@ function evictOldest(): void {
     found.push({ k, t });
   }
   found.sort((a, b) => a.t - b.t);
-  found.slice(0, Math.max(1, Math.ceil(found.length / 4))).forEach((f) => localStorage.removeItem(f.k));
+  found
+    .slice(0, Math.max(1, Math.ceil(found.length / 4)))
+    .forEach((f) => localStorage.removeItem(f.k));
 }
 
 function writeCache(term: string, items: NewsItem[]): void {
@@ -138,7 +141,10 @@ async function download(term: string): Promise<NewsItem[]> {
  * limited = true is for typed searches: a network request is refused (throws) if one went out less than 5 s ago.
  * Cache hits never count against the limit.
  */
-export async function loadNews(term: string, limited = false): Promise<{ items: NewsItem[]; fromCache: boolean }> {
+export async function loadNews(
+  term: string,
+  limited = false,
+): Promise<{ items: NewsItem[]; fromCache: boolean }> {
   const fresh = readCache(term, false);
   if (fresh) return { items: fresh, fromCache: true };
 

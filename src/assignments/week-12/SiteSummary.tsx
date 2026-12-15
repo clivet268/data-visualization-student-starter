@@ -16,17 +16,20 @@ const NPL_STATUS_LABELS: Record<string, string> = {
 
 export function SiteSummary({ selectedSite, conLoading }: SiteInfo) {
   if (!selectedSite) {
-  return (
-    <SlidePanel id="summary" edge={75} side="right" placement={styles.siteSummary}>
-      <div className={styles.boxTitle}>&nbsp;</div>
-      <div className={styles.boxScroll}>
-        <div className={styles.contentbox}>
-          <div className={styles.contentboxvalue}>No site content, please select a single site <br></br> (or exit Compare Mode and stop multi select)</div>
+    return (
+      <SlidePanel id="summary" edge={75} side="right" placement={styles.siteSummary}>
+        <div className={styles.boxTitle}>&nbsp;</div>
+        <div className={styles.boxScroll}>
+          <div className={styles.contentbox}>
+            <div className={styles.contentboxvalue}>
+              No site content, please select a single site <br></br> (or exit Compare Mode and stop
+              multi select)
+            </div>
+          </div>
         </div>
-      </div>
-    </SlidePanel>
-  );
-}
+      </SlidePanel>
+    );
+  }
   const p = selectedSite.siteProperties;
   console.log(p);
   const epaId: string = p.EPA_ID;
@@ -41,7 +44,7 @@ export function SiteSummary({ selectedSite, conLoading }: SiteInfo) {
     typeof p.GIS_AREA === 'number' ? `${p.GIS_AREA.toFixed(1)} ${p.GIS_AREA_U ?? ''}` : null;
 
   return (
-<SlidePanel id="summary" edge={75} side="right" placement={styles.siteSummary}>
+    <SlidePanel id="summary" edge={75} side="right" placement={styles.siteSummary}>
       <div className={styles.boxTitle}>
         {p.SITE_NAME}
         <span className={styles.boxSubtitle}>{p.EPA_PROGRA}</span>
@@ -93,18 +96,19 @@ export function SiteSummary({ selectedSite, conLoading }: SiteInfo) {
               </div>
             )}
             <div className={styles.contentrow}>
-                <span className={styles.contentlabel}>EPA Site Page</span>
+              <span className={styles.contentlabel}>EPA Site Page</span>
               <span className={styles.contentdata}>
                 {siteUrl && (
-  <a
-    href={"https://" + siteUrl}
-    target="_blank"
-    rel="noopener noreferrer"
-    className={`${styles.titleButton} ${styles.smallButton}`}
-  >
-    View EPA site page →
-  </a>
-)}</span>
+                  <a
+                    href={'https://' + siteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`${styles.titleButton} ${styles.smallButton}`}
+                  >
+                    View EPA site page →
+                  </a>
+                )}
+              </span>
             </div>
           </div>
         </div>
@@ -129,8 +133,8 @@ export function SiteSummary({ selectedSite, conLoading }: SiteInfo) {
             )}
           </div>
         </div>
-      </div>    
-</SlidePanel>
+      </div>
+    </SlidePanel>
   );
 }
 

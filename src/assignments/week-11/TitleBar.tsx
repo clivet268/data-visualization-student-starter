@@ -36,10 +36,19 @@ function FilterMenu({ label, children }: { label: string; children: ReactNode })
 
   return (
     <div className={styles.statusFilter} ref={ref}>
-      <button type="button" className={styles.titleButton} aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button
+        type="button"
+        className={styles.titleButton}
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
         {label} {open ? '▴' : '▾'}
       </button>
-      {open && <div className={styles.dropdownMenu} role="menu">{children}</div>}
+      {open && (
+        <div className={styles.dropdownMenu} role="menu">
+          {children}
+        </div>
+      )}
     </div>
   );
 }
@@ -54,8 +63,21 @@ function Count({ n }: { n: number }) {
   );
 }
 export function TitleBar({
-  compareMode, setCompareMode, selectedCount, clearSelection, focusSelected, canFocus,
-  pinsActive, setPinsActive, pinCount, clearPins, statusFilter, setStatusFilter, timeFilter, setTimeFilter,removeLastPin
+  compareMode,
+  setCompareMode,
+  selectedCount,
+  clearSelection,
+  focusSelected,
+  canFocus,
+  pinsActive,
+  setPinsActive,
+  pinCount,
+  clearPins,
+  statusFilter,
+  setStatusFilter,
+  timeFilter,
+  setTimeFilter,
+  removeLastPin,
 }: TitleBarProps) {
   const controlsRef = useRef<HTMLDivElement>(null);
 
@@ -96,7 +118,12 @@ export function TitleBar({
       <div className={styles.titleControls} ref={controlsRef}>
         <div className={styles.titleGroup}>
           <CompareMode compareMode={compareMode} setCompareMode={setCompareMode} />
-          <button type="button" className={styles.groupButton} onClick={clearSelection} disabled={selectedCount === 0}>
+          <button
+            type="button"
+            className={styles.groupButton}
+            onClick={clearSelection}
+            disabled={selectedCount === 0}
+          >
             Clear selection <Count n={selectedCount} />
           </button>
         </div>
@@ -111,22 +138,43 @@ export function TitleBar({
           >
             Pins <Count n={pinCount} />
           </button>
-          <button type="button" className={styles.groupButton} onClick={removeLastPin} disabled={pinCount === 0}>
+          <button
+            type="button"
+            className={styles.groupButton}
+            onClick={removeLastPin}
+            disabled={pinCount === 0}
+          >
             Remove last pin
           </button>
-          <button type="button" className={styles.groupButton} onClick={clearPins} disabled={pinCount === 0}>
+          <button
+            type="button"
+            className={styles.groupButton}
+            onClick={clearPins}
+            disabled={pinCount === 0}
+          >
             Clear pins
           </button>
         </div>
 
-        <button type="button" className={styles.titleButton} onClick={focusSelected} disabled={!canFocus}>
+        <button
+          type="button"
+          className={styles.titleButton}
+          onClick={focusSelected}
+          disabled={!canFocus}
+        >
           Focus selected event(s)
         </button>
 
-        <FilterMenu label={`Status (${statusFilter.size}/${Object.keys(NPL_STATUS_LABELS).length})`}>
+        <FilterMenu
+          label={`Status (${statusFilter.size}/${Object.keys(NPL_STATUS_LABELS).length})`}
+        >
           {Object.entries(NPL_STATUS_LABELS).map(([code, label]) => (
             <label key={code} className={styles.dropdownItem}>
-              <input type="checkbox" checked={statusFilter.has(code)} onChange={() => toggleStatus(code)} />
+              <input
+                type="checkbox"
+                checked={statusFilter.has(code)}
+                onChange={() => toggleStatus(code)}
+              />
               <span>{label}</span>
             </label>
           ))}
@@ -135,7 +183,12 @@ export function TitleBar({
         <FilterMenu label={`Updated: ${timeLabel}`}>
           {TIME_OPTIONS.map((o) => (
             <label key={o.key} className={styles.dropdownItem}>
-              <input type="radio" name="time-filter" checked={timeFilter === o.key} onChange={() => setTimeFilter(o.key)} />
+              <input
+                type="radio"
+                name="time-filter"
+                checked={timeFilter === o.key}
+                onChange={() => setTimeFilter(o.key)}
+              />
               <span>{o.label}</span>
             </label>
           ))}

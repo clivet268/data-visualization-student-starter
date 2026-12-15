@@ -15,7 +15,11 @@ export const TIME_OPTIONS = [
 ] as const;
 export type TimeKey = (typeof TIME_OPTIONS)[number]['key'];
 
-export function siteMatchesFilters(props: any, statusFilter: Set<string>, timeFilter: TimeKey): boolean {
+export function siteMatchesFilters(
+  props: any,
+  statusFilter: Set<string>,
+  timeFilter: TimeKey,
+): boolean {
   const code = props?.NPL_STATUS;
   const status = code && code in NPL_STATUS_LABELS ? code : 'N';
   if (!statusFilter.has(status)) return false;

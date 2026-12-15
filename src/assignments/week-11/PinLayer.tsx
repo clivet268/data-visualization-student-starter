@@ -11,7 +11,8 @@ const pinIconInactive = L.divIcon({
   iconSize: [18, 18],
   iconAnchor: [9, 9],
 });
-const cssVar = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const cssVar = (name: string) =>
+  getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 const PIN_MODE_CLASS = 'spillover-pin-mode'; // plain global class on purpose, not a CSS-module one
 const STYLE_ID = 'spillover-pin-cursor-style';
@@ -48,7 +49,10 @@ function insertPin(map: L.Map, list: Pin[], at: L.LatLng): { list: Pin[]; pin: P
       const d = pts[(j + 1) % n];
       if (segsCross(a, q, c, d) || segsCross(q, b, c, d)) clean = false;
     }
-    if (clean) { best = i; bestCost = cost; }
+    if (clean) {
+      best = i;
+      bestCost = cost;
+    }
   }
 
   if (best >= 0) return { list: [...list.slice(0, best + 1), p, ...list.slice(best + 1)], pin: p };
@@ -73,7 +77,13 @@ interface PinLayerProps {
 // Lower x moves the image right, lower y moves it down.
 const CURSOR_HOTSPOT = { x: 16, y: 32 };
 
-export function PinLayer({ active, groups, setGroups, activeGroup, setActiveGroup }: PinLayerProps) {
+export function PinLayer({
+  active,
+  groups,
+  setGroups,
+  activeGroup,
+  setActiveGroup,
+}: PinLayerProps) {
   const map = useMap();
   const [draft, setDraft] = useState<Pin[][] | null>(null); // live positions while dragging
   const groupsRef = useRef(groups);
@@ -165,7 +175,7 @@ export function PinLayer({ active, groups, setGroups, activeGroup, setActiveGrou
   const moved = (gi: number, i: number, e: L.LeafletEvent): Pin[][] => {
     const ll = (e.target as L.Marker).getLatLng();
     return groupsRef.current.map((g, a) =>
-      a === gi ? g.map((p, j) => (j === i ? ([ll.lat, ll.lng] as Pin) : p)) : g
+      a === gi ? g.map((p, j) => (j === i ? ([ll.lat, ll.lng] as Pin) : p)) : g,
     );
   };
 
@@ -185,10 +195,18 @@ export function PinLayer({ active, groups, setGroups, activeGroup, setActiveGrou
         return (
           <Fragment key={gi}>
             {grp.length >= 3 && (
-              <Polygon positions={grp} pathOptions={path} eventHandlers={{ click: activate, contextmenu: activate }} />
+              <Polygon
+                positions={grp}
+                pathOptions={path}
+                eventHandlers={{ click: activate, contextmenu: activate }}
+              />
             )}
             {grp.length === 2 && (
-              <Polyline positions={grp} pathOptions={path} eventHandlers={{ click: activate, contextmenu: activate }} />
+              <Polyline
+                positions={grp}
+                pathOptions={path}
+                eventHandlers={{ click: activate, contextmenu: activate }}
+              />
             )}
             {grp.map((p, i) => (
               <Marker
