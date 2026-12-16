@@ -1222,4 +1222,177 @@
   color: var(--blue-bell);
 }
 
+/* ---------- condensed document timeline (graph) ---------- */
+.docHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.docToggle {
+  padding: 2px 12px;
+  font-size: 0.8rem;
+}
+/* dots run from --docdot-lo (few documents) to --docdot-hi (many); both come from the theme */
+.docGraph {
+  --docdot-lo: var(--yale-blue);
+  --docdot-hi: var(--fresh-sky);
+  margin-top: 8px;
+}
+.docGraphRow {
+  display: grid;
+  grid-template-columns: 7.5em 28px 1fr;
+  align-items: center;
+}
+.docGraphLabel {
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.docGraphLabelEmpty {
+  font-weight: 400;
+  opacity: 0.45;
+}
+/* the time axis: one continuous line through the dots, same look as the list view */
+.docGraphCell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+.docGraphCell::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  background: var(--edge-lo);
+}
+.docGraphDot {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  background: color-mix(in srgb, var(--docdot-hi) calc(var(--t, 0) * 100%), var(--docdot-lo));
+  border: 2px solid var(--panel-ink);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform var(--chart-transition) ease;
+}
+.docGraphDot:hover,
+.docGraphDot:focus-visible {
+  transform: scale(1.3);
+}
+.docGraphDot:focus-visible {
+  outline: 2px solid var(--panel-ink);
+  outline-offset: 2px;
+}
+.docGraphDotPinned {
+  box-shadow:
+    0 0 0 2px var(--box-body),
+    0 0 0 4px var(--panel-ink);
+}
+.docGraphGap {
+  position: relative;
+  z-index: 1;
+  width: 5px;
+  height: 5px;
+  background: var(--panel-ink);
+  border-radius: 50%;
+  opacity: 0.3;
+}
+.docGraphCount {
+  padding-left: 4px;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+.docGraphLegend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+.docGraphRamp {
+  flex: 0 0 90px;
+  height: 8px;
+  background: linear-gradient(90deg, var(--docdot-lo), var(--docdot-hi));
+  border: 1px solid var(--panel-ink);
+  border-radius: 4px;
+}
+
+/* tooltip (portal on <body>, so it names its own colours and font) */
+.docTip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: var(--tip-z);
+  visibility: hidden; /* the layout pass reveals it once it is placed */
+  width: max-content;
+  min-width: 260px;
+  max-width: 380px;
+  box-sizing: border-box;
+  padding: 8px;
+  pointer-events: none;
+  color: var(--panel-ink);
+  background: var(--frozen-water);
+  font-family: var(--font);
+}
+.docTipPinned {
+  pointer-events: auto;
+}
+.docTipPinned .tipTitle {
+  padding-right: 34px;
+}
+.docTipClose {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 1;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--light-text);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.docTipList {
+  max-height: 50vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--yale-blue) transparent;
+}
+.docTipItem {
+  padding: 5px 0;
+  border-top: 1px solid var(--edge-lo);
+}
+.docTipItem:first-child {
+  border-top: none;
+}
+.docTipDate {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.docTipLink {
+  display: block;
+  margin: 1px 0;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--panel-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+a.docTipLink:hover {
+  text-decoration: underline;
+}
+
+
 
