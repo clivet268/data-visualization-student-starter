@@ -1,18 +1,24 @@
 // Builds site document lists one at a time and only rewrites a file when its documents changed.
 //   node scripts/build-sites.mjs --only ID[,ID]   build or re-check these sites
-//   node scripts/build-sites.mjs --random 1       build N random sites that have no list yet
+//   node scripts/build-sites.mjs --prefetch due   build 10 random never-built sites (nothing if one just ran)
+//   node scripts/build-sites.mjs --prefetch 20    build that many now
 // The fetching itself is done by fetch-site-docs.mjs, into an empty temp folder so it always asks EPA.
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const OUT = 'data-branch/site-docs';
 const FAILED = 'data-branch/site-docs-failed.json'; // { epaId: time of last failure }
 const RETRY_MS = 7 * 24 * 60 * 60 * 1000; // random picks leave a failed site alone this long
+const STATE = 'data-branch/site-docs-prefetch.json'; // { last: time of the last prefetch }
+const BATCH = 10;
+const MIN_GAP_MS = 25 * 60 * 1000; // so overlapping triggers never give more than one batch per half hour
+const GAP_MS = Number(process.env.PREFETCH_GAP_MS ?? 20_000); // wait GAP to 3x GAP between sites
+const BUDGET_MS = 90 * 60 * 1000;
 
 const [mode, value] = process.argv.slice(2);
-if (!['--only', '--random'].includes(mode) || !value) {
-  console.error('use --only ID[,ID] or --random N');
+if (!['--only', '--prefetch'].includes(mode) || !value) {
+  console.error('use --only ID[,ID] or --prefetch due|N');
   process.exit(2);
 }
 
@@ -58,9 +64,24 @@ function build(id) {
   }
 }
 
-const ids = mode === '--only' ? value.split(',').filter(Boolean) : pickRandom(Number(value) || 1);
+const started = Date.now();
+function dueCount() {
+  if (value !== 'due') return Number(value) || 1;
+  const { last } = readJson(STATE, {});
+  return last && started - last < MIN_GAP_MS ? 0 : BATCH;
+}
+
+const count = mode === '--prefetch' ? dueCount() : 0;
+const ids = mode === '--only' ? value.split(',').filter(Boolean) : pickRandom(count);
+// a skipped run keeps the old time
+if (mode === '--prefetch' && count > 0) writeFileSync(STATE, JSON.stringify({ last: started }));
+const before = JSON.stringify(failed);
 let failures = 0;
-for (const id of ids) {
+for (const [i, id] of ids.entries()) {
+  if (mode === '--prefetch') {
+    if (Date.now() - started > BUDGET_MS) break;
+    if (i > 0) await new Promise((r) => setTimeout(r, GAP_MS * (1 + 2 * Math.random())));
+  }
   const result = build(id);
   console.log(`${id}: ${result}`);
   if (result === 'failed') {
@@ -68,6 +89,8 @@ for (const id of ids) {
     failures++;
   } else delete failed[id];
 }
-writeFileSync(FAILED, JSON.stringify(failed, null, 1));
+if (JSON.stringify(failed) !== before) writeFileSync(FAILED, JSON.stringify(failed, null, 1));
+// tells the workflow whether to queue the next batch
+if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `more=${ids.length > 0}\n`);
 // a failed random pick is just retried later; a failed request should be reported
 process.exit(mode === '--only' && failures ? 1 : 0);

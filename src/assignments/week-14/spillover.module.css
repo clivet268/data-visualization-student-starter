@@ -1479,3 +1479,18 @@ a.docTipLink:hover {
 
 
 
+
+/* ---------- calendar range in the time filter ---------- */
+.dateRow {
+  justify-content: space-between;
+}
+.dateInput {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 2px 6px;
+  color-scheme: light; /* dark text and calendar icon on white, in every theme */
+  color: #111;
+  background: #fff;
+  border: 2px solid var(--edge-lo);
+  border-radius: var(--th);
+}

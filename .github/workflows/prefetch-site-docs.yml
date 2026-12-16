@@ -1,0 +1,82 @@
+name: Prefetch site documents
+
+# Builds the document list of 10 random sites that have none, about every half hour, until all are built.
+# Each run queues the next one, which waits on the "prefetch-wait" environment (set its wait timer to 30 minutes
+# in Settings -> Environments; waiting uses no runner). The schedule only restarts the chain if it breaks.
+# It also starts when this file is pushed, and by hand (Actions tab -> Run workflow).
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/prefetch-site-docs.yml']
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+    inputs:
+      count:
+        description: 'How many sites to build now (blank = the usual 10)'
+        required: false
+      chained:
+        description: 'Set by the workflow itself: wait 30 minutes first'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write # to queue the next run
+
+jobs:
+  wait:
+    if: inputs.chained
+    runs-on: ubuntu-latest
+    environment: prefetch-wait # the 30 minute timer lives here
+    steps:
+      - run: echo "waited"
+
+  prefetch:
+    needs: wait
+    if: ${{ !cancelled() && !failure() }} # also run when the wait was skipped
+    # its own group, so a user's request never waits behind a batch
+    concurrency:
+      group: site-docs-prefetch
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/checkout@v4
+        with:
+          ref: site-docs-data
+          path: data-branch
+          fetch-depth: 0
+
+      - name: Build a batch
+        id: batch
+        env:
+          COUNT: ${{ inputs.count }}
+        run: node scripts/build-sites.mjs --prefetch "${COUNT:-due}"
+
+      - name: Publish to the data branch
+        run: |
+          cd data-branch
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A .
+          if git diff --cached --quiet; then
+            echo "nothing new to publish"
+          else
+            git commit -q -m 'Update site document lists'
+            # the other workflow may have pushed meanwhile: replay on top of it (our copy wins a clash)
+            for try in 1 2 3 4 5; do
+              git push origin HEAD:site-docs-data && break
+              git pull --rebase -X theirs origin site-docs-data
+            done
+          fi
+
+      - name: Queue the next batch
+        if: steps.batch.outputs.more == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run prefetch-site-docs.yml --repo "$GITHUB_REPOSITORY" --ref main -f chained=true

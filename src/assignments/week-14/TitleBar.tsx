@@ -1,7 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import styles from './spillover.module.css';
 import { CompareMode } from './CompareMode';
-import { NPL_STATUS_LABELS, TIME_OPTIONS, type TimeKey } from './filters';
+import {
+  NPL_STATUS_LABELS,
+  TIME_OPTIONS,
+  rangeKey,
+  rangeOf,
+  timeLabel,
+  type TimeKey,
+} from './filters';
 import { THEMES, type ThemeKey } from './themes';
 import type { Favorite } from './favorites';
 
@@ -149,7 +156,10 @@ export function TitleBar({
     else next.add(code);
     setStatusFilter(next);
   };
-  const timeLabel = TIME_OPTIONS.find((o) => o.key === timeFilter)?.label ?? '';
+  const range = rangeOf(timeFilter);
+  // picking the dates the wrong way round just swaps them
+  const setRange = (from: string, to: string) =>
+    setTimeFilter(from && to && from > to ? rangeKey(to, from) : rangeKey(from, to));
   const themeLabel = THEMES.find((t) => t.id === theme)?.label ?? '';
 
   return (
@@ -254,7 +264,7 @@ export function TitleBar({
           ))}
         </FilterMenu>
 
-        <FilterMenu label={`Updated: ${timeLabel}`}>
+        <FilterMenu label={`Updated: ${timeLabel(timeFilter)}`}>
           {TIME_OPTIONS.map((o) => (
             <label key={o.key} className={styles.dropdownItem}>
               <input
@@ -264,6 +274,23 @@ export function TitleBar({
                 onChange={() => setTimeFilter(o.key)}
               />
               <span>{o.label}</span>
+            </label>
+          ))}
+          {(['from', 'to'] as const).map((end) => (
+            <label key={end} className={`${styles.dropdownItem} ${styles.dateRow}`}>
+              <span>{end === 'from' ? 'From' : 'To'}</span>
+              <input
+                type="date"
+                className={styles.dateInput}
+                value={range[end]}
+                onChange={(e) =>
+                  end === 'from'
+                    ? setRange(e.target.value, range.to)
+                    : setRange(range.from, e.target.value)
+                }
+                // open the calendar wherever the box is clicked, not only on its icon
+                onClick={(e) => e.currentTarget.showPicker?.()}
+              />
             </label>
           ))}
         </FilterMenu>
