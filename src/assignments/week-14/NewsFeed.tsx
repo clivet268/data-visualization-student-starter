@@ -33,6 +33,7 @@ function FeedSection({ title, feed, errorText, onRetry }: SectionProps) {
 
   return (
     <div className={styles.newsList}>
+      {title}
       {loading && <div className={styles.muted}>Loading…</div>}
       {!loading && error && (
         <div className={styles.muted}>
