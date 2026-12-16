@@ -5,10 +5,14 @@
 ### [Link](https://clivet268.github.io/data-visualization-student-starter/?example=12)
 
 ### Modern version:
-
-<img width="2231" height="1222" alt="image" src="https://github.com/user-attachments/assets/a64757ed-66f0-4a64-b0a9-70ea68e2e7cd" />
+<img width="2242" height="1227" alt="image" src="https://github.com/user-attachments/assets/5bf6b7d9-02cb-4ecf-bfe1-be09131f27e3" />
 
 Before starting this project a few superfunds and chemical spills had made the rounds in the news around me, and I thought it would be a good idea to give a tool for looking at the sites around our communities.
+
+This is how it all began, just a few sketches 
+<img width="1918" height="700" alt="handdrwn" src="https://github.com/user-attachments/assets/21da8cca-d089-4cd5-a008-4698234ae97b" />
+
+<img width="1261" height="831" alt="657744112-10688399-d06a-4d22-a759-b7f3b4904d02" src="https://github.com/user-attachments/assets/6ef3d787-759d-4274-8f54-2bb5c60d2d43" />
 
 Spillover allows you to compare simple information between sites such as the area of the site, the contaminants present at the site as well as their mediums and the site creation dates. These are especially useful for picking out contaminants of interest if there are any particularly nasty ones in your community and taking a high-level view of the sites most impactful to the country. Once the most interesting sites have been picked out the site ids themselves are linked to directly for deeper analysis.
 
