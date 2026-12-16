@@ -148,6 +148,7 @@ const FLASH_MS = 600;
 const FLASH_TOGGLES = 6; // 3 slow flashes
 const loading = new Set<string>(); // EPA ids with a request in flight
 const siteDataCache: Map<string, SiteData> = new Map();
+const featuresById = new Map<string, Feature<Geometry, any>>(); // filled when the polygon file loads
 // ---- persistent EPA cache (localStorage) ----
 // One key per site so a write never rewrites a giant blob. Survives page reloads, so selecting many sites
 // only hits EPA for sites that were never fetched (or whose entry is older than the TTL).
@@ -228,6 +229,11 @@ function siteFor(feature: Feature<Geometry, any>): SiteData {
     siteDataCache.set(id, s);
   }
   return s;
+}
+// a site by EPA id (null before the polygon file has loaded, or for an unknown id); used by Favorites
+export function siteById(epaId: string): SiteData | null {
+  const f = featuresById.get(epaId);
+  return f ? siteFor(f) : null;
 }
 // "F" = Final NPL. Everything else (proposed, deleted, not on NPL, missing) is grey.
 const styleSite = (feature?: Feature<Geometry, any>): PathOptions => {
@@ -348,11 +354,23 @@ export function Polygons({
       });
   };
 
+  // a site chosen from outside the map (Favorites) still needs its EPA details
+  useEffect(() => {
+    if (currentSelectedSite && currentSelectedSite.siteContaminantList === undefined)
+      loadSite(currentSelectedSite.siteProperties.EPA_ID);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentId]);
+
   useEffect(() => {
     fetch(`${baseUrl}data/Superfunds.geojson`)
       .then((res: Response) => res.json())
       .then((geojson) => {
-        setGeoData(geojson as FeatureCollection);
+        const fc = geojson as FeatureCollection;
+        for (const f of fc.features) {
+          const id = f.properties?.EPA_ID;
+          if (id) featuresById.set(id, f as Feature<Geometry, any>);
+        }
+        setGeoData(fc);
       });
   }, []);
 

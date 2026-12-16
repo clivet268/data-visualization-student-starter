@@ -6,6 +6,8 @@ import { DocTimeline } from './DocTimeline';
 interface SiteInfo {
   selectedSite: SiteData | null;
   conLoading: boolean;
+  isFavorite: (id: string) => boolean;
+  toggleFavorite: (id: string, name: string) => void;
 }
 
 // Fallback labels for the polygon's NPL_STATUS code, used until/unless the EPA fetch succeeds
@@ -16,7 +18,7 @@ const NPL_STATUS_LABELS: Record<string, string> = {
   N: 'Not on NPL',
 };
 
-export function SiteSummary({ selectedSite, conLoading }: SiteInfo) {
+export function SiteSummary({ selectedSite, conLoading, isFavorite, toggleFavorite }: SiteInfo) {
   const docs = useSiteDocs(selectedSite?.siteProperties.EPA_ID);
   if (!selectedSite) {
     return (
@@ -36,6 +38,7 @@ export function SiteSummary({ selectedSite, conLoading }: SiteInfo) {
   const p = selectedSite.siteProperties;
   console.log(p);
   const epaId: string = p.EPA_ID;
+  const starred = isFavorite(epaId);
   const siteContaminantList = selectedSite.siteContaminantList;
 
   // fallbacks needed? i doubt there will be new statuses but this is a safe fallback -268
@@ -48,9 +51,19 @@ export function SiteSummary({ selectedSite, conLoading }: SiteInfo) {
 
   return (
     <SlidePanel id="summary" edge={75} side="right" placement={styles.siteSummary}>
-      <div className={styles.boxTitle}>
+      <div className={`${styles.boxTitle} ${styles.boxTitleFav}`}>
         {p.SITE_NAME}
         <span className={styles.boxSubtitle}>{p.EPA_PROGRA}</span>
+        <button
+          type="button"
+          className={`${styles.favButton} ${starred ? styles.favButtonOn : ''}`}
+          aria-pressed={starred}
+          aria-label={starred ? 'Remove from favorites' : 'Add to favorites'}
+          title={starred ? 'Remove from favorites' : 'Add to favorites'}
+          onClick={() => toggleFavorite(epaId, p.SITE_NAME)}
+        >
+          {starred ? '★' : '☆'}
+        </button>
       </div>
 
       <div className={styles.boxScroll}>

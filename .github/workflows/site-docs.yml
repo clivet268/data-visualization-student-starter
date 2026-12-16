@@ -1,0 +1,116 @@
+name: Site documents
+
+# Builds EPA document lists into the site-docs-data branch (the app reads them from raw.githubusercontent.com).
+#  - opened issue titled "site-docs: <EPA_ID>"  -> builds that one site (the app's "Request document list" button)
+#  - Mondays                                    -> refreshes sites that were already built
+#  - run it by hand                             -> optional comma separated EPA ids to build or rebuild
+on:
+  issues:
+    types: [opened]
+  schedule:
+    - cron: '41 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: 'EPA ids, comma separated (blank = refresh every site already built)'
+        required: false
+
+permissions:
+  contents: write
+  issues: write
+
+# one writer at a time, so two runs never push to the data branch together
+concurrency:
+  group: site-docs-data
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name != 'issues' || startsWith(github.event.issue.title, 'site-docs:')
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      EVENT: ${{ github.event_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Which sites
+        id: sites
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          INPUT_IDS: ${{ inputs.ids }}
+        run: |
+          ids=""
+          if [ "$EVENT" = "issues" ]; then
+            ids="$(printf '%s' "${ISSUE_TITLE#site-docs:}" | tr -d '[:space:]')"
+            if ! [[ "$ids" =~ ^[A-Za-z0-9_-]{5,20}$ ]]; then echo "not a valid EPA id"; exit 1; fi
+          elif [ "$EVENT" = "workflow_dispatch" ]; then
+            ids="$(printf '%s' "$INPUT_IDS" | tr -d '[:space:]')"
+            if [ -n "$ids" ] && ! [[ "$ids" =~ ^[A-Za-z0-9_,-]+$ ]]; then echo "bad ids"; exit 1; fi
+          fi
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+
+      - name: Does the data branch exist yet
+        id: has
+        run: |
+          if git ls-remote --exit-code --heads origin site-docs-data > /dev/null 2>&1; then
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "yes=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.has.outputs.yes == 'true'
+        with:
+          ref: site-docs-data
+          path: data-branch
+      - name: Start the data branch
+        if: steps.has.outputs.yes != 'true'
+        run: |
+          mkdir data-branch
+          git -C data-branch init -q -b site-docs-data
+
+      - name: Fetch EPA document lists
+        id: build
+        continue-on-error: true
+        env:
+          IDS: ${{ steps.sites.outputs.ids }}
+        run: |
+          if [ -n "$IDS" ]; then
+            node scripts/fetch-site-docs.mjs --out data-branch/site-docs --only "$IDS" --max-age 14
+          else
+            node scripts/fetch-site-docs.mjs --out data-branch/site-docs --existing --max-age 30 --budget 300
+          fi
+
+      - name: Publish to the data branch
+        run: |
+          cd data-branch
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git remote remove origin 2>/dev/null || true
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          git add site-docs
+          if git diff --cached --quiet; then
+            echo "nothing new to publish"
+          else
+            git commit -q -m 'Update site document lists'
+            git push origin HEAD:site-docs-data
+          fi
+
+      - name: Close the request
+        if: github.event_name == 'issues'
+        env:
+          NUM: ${{ github.event.issue.number }}
+          OUTCOME: ${{ steps.build.outcome }}
+          IDS: ${{ steps.sites.outputs.ids }}
+        run: |
+          if [ "$OUTCOME" = "success" ]; then
+            n="$(jq '.docs | length' "data-branch/site-docs/${IDS}.json" 2>/dev/null || echo '?')"
+            gh issue close "$NUM" --repo "$REPO" --comment "Built the document list for ${IDS}: ${n} documents. It will appear in the app within a minute or two."
+          else
+            gh issue close "$NUM" --repo "$REPO" --reason "not planned" --comment "Could not build ${IDS} (EPA did not answer, or the id is not in the site list). See the workflow run for details."
+          fi

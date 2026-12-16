@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { MapBase, type FocusRequest } from './mapbase';
 import { Spilloverlay } from './Spilloverlay';
-import { SiteData } from './Polygons';
+import { SiteData, siteById } from './Polygons';
+import { useFavorites } from './favorites';
 import { ALL_STATUSES, type TimeKey } from './filters';
 import { pinStack, pinGroupsAcres, dropPin, type Pin } from './geo';
 import { readTheme, applyTheme, type ThemeKey } from './themes';
@@ -12,6 +13,7 @@ export function Spillover() {
   const [hoverSite, setHoverSite] = useState<SiteData | null>(null); // temporary preview while the mouse is over a site
   const [autoSite, setAutoSite] = useState<SiteData | null>(null); // visible site nearest the map centre
   const [compareMode, setCompareMode] = useState(false);
+  const { favorites, isFavorite, toggleFavorite } = useFavorites();
   const [conLoading, setconLoading] = useState<boolean>(false);
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
   const [statusFilter, setStatusFilter] = useState<Set<string>>(new Set(ALL_STATUSES));
@@ -116,6 +118,12 @@ export function Spillover() {
   const focusSites = (sites: SiteData[]) => setFocusRequest({ sites, nonce: Date.now() });
   const goTo = (lat: number, lng: number) =>
     setFocusRequest({ sites: [], nonce: Date.now(), point: [lat, lng] });
+  const openFavorite = (id: string) => {
+    const s = siteById(id);
+    if (!s) return;
+    setcurrentSelectedSite(s);
+    focusSites([s]);
+  };
 
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative' }}>
@@ -151,6 +159,10 @@ export function Spillover() {
           outlinedAcres={outlinedAcres}
           theme={theme}
           setTheme={setTheme}
+          favorites={favorites}
+          isFavorite={isFavorite}
+          toggleFavorite={toggleFavorite}
+          openFavorite={openFavorite}
         />
       </div>
       <div style={{ width: '100%', height: '100%' }}>

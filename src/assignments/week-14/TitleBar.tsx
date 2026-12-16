@@ -3,6 +3,7 @@ import styles from './spillover.module.css';
 import { CompareMode } from './CompareMode';
 import { NPL_STATUS_LABELS, TIME_OPTIONS, type TimeKey } from './filters';
 import { THEMES, type ThemeKey } from './themes';
+import type { Favorite } from './favorites';
 
 interface TitleBarProps {
   compareMode: boolean;
@@ -23,6 +24,9 @@ interface TitleBarProps {
   goTo: (lat: number, lng: number) => void;
   theme: ThemeKey;
   setTheme: (t: ThemeKey) => void;
+  favorites: Favorite[];
+  openFavorite: (id: string) => void;
+  toggleFavorite: (id: string, name: string) => void;
 }
 
 // a titleButton that opens/closes a small menu, and closes on an outside click
@@ -101,6 +105,9 @@ export function TitleBar({
   goTo,
   theme,
   setTheme,
+  favorites,
+  openFavorite,
+  toggleFavorite,
 }: TitleBarProps) {
   const controlsRef = useRef<HTMLDivElement>(null);
   const [latText, setLatText] = useState('');
@@ -259,6 +266,44 @@ export function TitleBar({
               <span>{o.label}</span>
             </label>
           ))}
+        </FilterMenu>
+
+        <FilterMenu label={`Favorites (${favorites.length})`} title="Jump to a starred site">
+          {(close) =>
+            favorites.length === 0 ? (
+              <div className={`${styles.dropdownItem} ${styles.muted}`}>
+                Star a site to add it here
+              </div>
+            ) : (
+              [...favorites]
+                .sort((a, b) => a.name.localeCompare(b.name))
+                .map((f) => (
+                  <div key={f.id} className={styles.favRow}>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={`${styles.dropdownItem} ${styles.themeOption} ${styles.favPick}`}
+                      title={f.name}
+                      onClick={() => {
+                        openFavorite(f.id);
+                        close();
+                      }}
+                    >
+                      {f.name}
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.favRemove}
+                      aria-label={`Remove ${f.name} from favorites`}
+                      title="Remove from favorites"
+                      onClick={() => toggleFavorite(f.id, f.name)}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))
+            )
+          }
         </FilterMenu>
 
         <FilterMenu

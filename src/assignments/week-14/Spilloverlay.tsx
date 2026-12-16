@@ -8,6 +8,7 @@ import type { TimeKey } from './filters';
 import styles from './spillover.module.css';
 import { PanelProvider } from './SlidePanel';
 import type { ThemeKey } from './themes';
+import type { Favorite } from './favorites';
 
 interface SiteInfo {
   selectedSites: Map<string, SiteData>;
@@ -30,6 +31,10 @@ interface SiteInfo {
   outlinedAcres: number | null;
   theme: ThemeKey;
   setTheme: (t: ThemeKey) => void;
+  favorites: Favorite[];
+  isFavorite: (id: string) => boolean;
+  toggleFavorite: (id: string, name: string) => void;
+  openFavorite: (id: string) => void;
 }
 
 export function Spilloverlay({
@@ -53,6 +58,10 @@ export function Spilloverlay({
   outlinedAcres,
   theme,
   setTheme,
+  favorites,
+  isFavorite,
+  toggleFavorite,
+  openFavorite,
 }: SiteInfo) {
   const [uiHidden, setUiHidden] = useState(false);
 
@@ -89,6 +98,9 @@ export function Spilloverlay({
           removeLastPin={removeLastPin}
           theme={theme}
           setTheme={setTheme}
+          favorites={favorites}
+          openFavorite={openFavorite}
+          toggleFavorite={toggleFavorite}
         />
         <button
           type="button"
@@ -99,7 +111,12 @@ export function Spilloverlay({
         >
           {uiHidden ? '▼' : '▲'}
         </button>
-        <SiteSummary selectedSite={summarySite} conLoading={conLoading} />
+        <SiteSummary
+          selectedSite={summarySite}
+          conLoading={conLoading}
+          isFavorite={isFavorite}
+          toggleFavorite={toggleFavorite}
+        />
         <SitesStatistics
           selectedSites={selectedSites}
           compareMode={compareMode}
