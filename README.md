@@ -32,7 +32,8 @@ Spillover allows you to compare simple information between sites such as the are
 
 #### At last, the site timeline!
 
-<img width="800" height="564" alt="image" src="https://github.com/user-attachments/assets/39732847-63e0-4445-857e-cd5bb5910367" />
+<img width="800" height="564" alt="1667e350-1b3f-4e42-897e-97699345f334" src="https://github.com/user-attachments/assets/3faf0de4-86c7-4e28-bc31-2510670ccc1d" />
+
 
 
 <small>Originally this was intended to go with a dataset with more exact measurements of what kinds of contaminants, their sources, exact contaminant concentrations at a fine grained level, and most importantly, a (easy to automaticcally parse) timeline of updates. Such a dataset does not exist at a national level and so I pivoted to focus on the basic information that would be useful to someone as their first interest in the topic of superfund sites. The information I had hoped for is present for some sites but it is not standardized and these documents go back to the 90s. For any who see this, parsing these papers into some larger dataset that could be mapped into a 2d or 3d map could be a useful tool in cleanup tools for professions and community awareness so members know details of the risks more accurately.</small>
