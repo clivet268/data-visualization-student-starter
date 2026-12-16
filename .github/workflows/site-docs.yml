@@ -2,13 +2,16 @@ name: Site documents
 
 # Builds EPA document lists into the site-docs-data branch (the app reads them from raw.githubusercontent.com).
 #  - opened issue titled "site-docs: <EPA_ID>"  -> builds that one site (the app's "Request document list" button)
+#  - every 20 minutes                           -> builds one random site that has no list yet
 #  - Mondays                                    -> refreshes sites that were already built
-#  - run it by hand                             -> optional comma separated EPA ids to build or rebuild
+#  - run it by hand                             -> optional comma separated EPA ids to build or re-check
+# A requested or hand-run site is rewritten only if its documents changed.
 on:
   issues:
     types: [opened]
   schedule:
-    - cron: '41 5 * * 1'
+    - cron: '41 5 * * 1' # weekly refresh (also named in the fetch step below)
+    - cron: '7,27,47 * * * *' # slow prefetch
   workflow_dispatch:
     inputs:
       ids:
@@ -19,14 +22,23 @@ permissions:
   contents: write
   issues: write
 
-# one writer at a time, so two runs never push to the data branch together
-concurrency:
-  group: site-docs-data
-  cancel-in-progress: false
-
 jobs:
-  build:
+  # outside the concurrency group, so the random delay never holds up a user's request
+  wait:
     if: github.event_name != 'issues' || startsWith(github.event.issue.title, 'site-docs:')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Random delay (0 to 2 minutes, prefetch only)
+        if: github.event_name == 'schedule'
+        run: sleep $((RANDOM % 121))
+
+  build:
+    needs: wait
+    # one writer at a time; queue: max stops a newer run from replacing a waiting one
+    concurrency:
+      group: site-docs-data
+      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 340
     env:
@@ -79,11 +91,14 @@ jobs:
         continue-on-error: true
         env:
           IDS: ${{ steps.sites.outputs.ids }}
+          SCHEDULE: ${{ github.event.schedule }}
         run: |
           if [ -n "$IDS" ]; then
-            node scripts/fetch-site-docs.mjs --out data-branch/site-docs --only "$IDS" --max-age 14
-          else
+            node scripts/build-sites.mjs --only "$IDS"
+          elif [ "$SCHEDULE" = "41 5 * * 1" ] || [ "$EVENT" = "workflow_dispatch" ]; then
             node scripts/fetch-site-docs.mjs --out data-branch/site-docs --existing --max-age 30 --budget 300
+          else
+            node scripts/build-sites.mjs --random 1
           fi
 
       - name: Publish to the data branch
@@ -94,6 +109,7 @@ jobs:
           git remote remove origin 2>/dev/null || true
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
           git add site-docs
+          if [ -f site-docs-failed.json ]; then git add site-docs-failed.json; fi
           if git diff --cached --quiet; then
             echo "nothing new to publish"
           else

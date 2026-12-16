@@ -1,0 +1,40 @@
+import json
+def rd(p): return open(p, encoding='utf-8').read()
+spec = {"name": "site-docs-prefetch", "files": [
+ {"path": ".github/workflows/site-docs.yml", "create": rd("site-docs.yml"), "overwrite": True},
+ {"path": "scripts/fetch-site-docs.mjs", "edits": [
+  {"note": "usage comment",
+   "find": "node scripts/fetch-site-docs.mjs --existing          only sites that already have a file (refresh mode)",
+   "replace": "node scripts/fetch-site-docs.mjs --existing          only sites that already have a file (refresh mode)\n *   node scripts/fetch-site-docs.mjs --missing --spread-days 30   only sites with no file yet, a batch of (sites / 30) per run\n *   node scripts/fetch-site-docs.mjs --missing --max-new 40       ...or an exact batch size\n *   node scripts/fetch-site-docs.mjs --gap 1500          pause 1.5 s before every request (default 350 ms)\n *   (sites that fail are noted in <out>/_failed.json and left alone for 7 days, so one stubborn site cannot block the queue)"},
+  {"note": "adjustable pause between requests",
+   "find": "const GAP_MS = 350; // pause before every request: be gentle with EPA's servers",
+   "replace": "const GAP_MS = 350; // pause before every request: be gentle with EPA's servers\nlet gap = GAP_MS; // --gap overrides it"},
+  {"note": "use the adjustable pause",
+   "find": "await sleep(GAP_MS);",
+   "replace": "await sleep(gap);"},
+  {"note": "failed-site log helpers",
+   "find": "// freshness comes from fetchedAt inside the file, not its modified time: a git checkout resets modified times",
+   "replace": "// sites that failed are remembered here so a prefetch run does not retry the same ones every day\nconst FAIL_FILE = '_failed.json';\nconst FAIL_RETRY_DAYS = 7;\nasync function readFailed(dir) {\n  try {\n    const j = JSON.parse(await readFile(path.join(dir, FAIL_FILE), 'utf8'));\n    return j && typeof j === 'object' ? j : {};\n  } catch {\n    return {};\n  }\n}\n\n// freshness comes from fetchedAt inside the file, not its modified time: a git checkout resets modified times"},
+  {"note": "new options",
+   "find": "const started = Date.now();",
+   "replace": "const started = Date.now();\n  const gapArg = Number(opt('gap', '0'));\n  if (gapArg > 0) gap = gapArg;\n  const missingOnly = flag('missing');\n  const spreadDays = Number(opt('spread-days', '0'));\n  const maxNew = Number(opt('max-new', '0'));"},
+  {"note": "missing-only filter and batch size",
+   "find": "if (limit > 0) ids = ids.slice(0, limit);",
+   "replace": "const totalSites = ids.length;\n  const failedLog = await readFailed(outDir);\n  if (missingOnly) {\n    const have = new Set(\n      (await readdir(outDir).catch(() => []))\n        .filter((f) => f.endsWith('.json'))\n        .map((f) => f.slice(0, -5)),\n    );\n    const recent = Date.now() - FAIL_RETRY_DAYS * 86_400_000;\n    ids = ids.filter((id) => !have.has(id) && !(failedLog[id] > recent));\n  }\n  // a batch is (all sites / spread-days) new sites, so the whole list is covered in about that many days\n  const quota =\n    maxNew > 0 ? maxNew : spreadDays > 0 ? Math.ceil(totalSites / spreadDays) : Infinity;\n  if (missingOnly) console.log(`${ids.length} sites still missing; batch size ${quota === Infinity ? 'unlimited' : quota}`);\n  if (limit > 0) ids = ids.slice(0, limit);"},
+  {"note": "counters",
+   "find": "let done = 0;",
+   "replace": "let done = 0;\n  let attempts = 0;\n  let logDirty = false;"},
+  {"note": "stop when the batch is done",
+   "find": "try {\n      const site = await buildSite(epaId);",
+   "replace": "if (missingOnly && (done >= quota || attempts >= quota * 2)) {\n      console.log(`batch complete (${done} new sites); the next run carries on`);\n      break;\n    }\n    attempts++;\n    try {\n      const site = await buildSite(epaId);"},
+  {"note": "forget an old failure after a success",
+   "find": "if (site.docs.length === 0) empty++;",
+   "replace": "if (site.docs.length === 0) empty++;\n      if (epaId in failedLog) {\n        delete failedLog[epaId];\n        logDirty = true;\n      }"},
+  {"note": "remember a failure",
+   "find": "failed.push(epaId);",
+   "replace": "failed.push(epaId);\n      failedLog[epaId] = Date.now();\n      logDirty = true;"},
+  {"note": "save the failure log",
+   "find": "if (failed.length) console.log(`re-run to retry: ${failed.join(',')}`);",
+   "replace": "if (logDirty) await writeFile(path.join(outDir, FAIL_FILE), JSON.stringify(failedLog), 'utf8');\n  if (failed.length) console.log(`re-run to retry: ${failed.join(',')}`);"}]}
+]}
+json.dump(spec, open("site-docs-prefetch.patch.json","w",encoding="utf-8",newline="\n"), indent=1, ensure_ascii=False)
