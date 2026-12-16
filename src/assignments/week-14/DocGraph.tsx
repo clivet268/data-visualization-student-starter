@@ -9,10 +9,17 @@ import {
 import { createPortal } from 'react-dom';
 import styles from './spillover.module.css';
 import type { SiteDoc } from './siteDocs';
-import { fmtYMD, makeBins, metaOf, unitLabel, type DocBin } from './docBins';
+import { fmtYMD, makeBins, metaOf, unitLabel } from './docBins';
 
 const ROW_MIN = 24; // px per bin: sets how many bins fit
 const ROW_MAX = 44;
+const DOT = 13; // px, keep in sync with .docGraphDot
+const DOT_STEP = 16; // widest spacing between a row's dots; crowded rows overlap instead
+// intro timing in ms, keep in sync with the .docGraphPlay rules: hold 500, drop 500, lines 500, spread 750
+const DRAW_AT = 1000;
+const DRAW_MS = 500;
+const SPREAD_MS = 750;
+const INTRO_MS = 2250;
 const GRAPH_MIN = 200;
 const GRAPH_MAX = 1200;
 const CHROME = 120; // header, padding and legend around the graph inside the box
@@ -22,6 +29,11 @@ const TIP_GAP = 12;
 const TIP_MARGIN = 8;
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(v, hi));
+interface Tip {
+  key: string;
+  title: string;
+  docs: SiteDoc[];
+}
 interface Box {
   x: number;
   y: number;
@@ -41,7 +53,8 @@ function scrollParent(el: HTMLElement | null): HTMLElement | null {
   return null;
 }
 
-export function DocGraph({ docs }: { docs: SiteDoc[] }) {
+// animate = play the intro (only when the person has just switched to this view)
+export function DocGraph({ docs, animate }: { docs: SiteDoc[]; animate: boolean }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLElement | null>(null);
   const [avail, setAvail] = useState(0); // height of the scroll area around us
@@ -51,22 +64,57 @@ export function DocGraph({ docs }: { docs: SiteDoc[] }) {
   const tipEls = useRef(new Map<string, HTMLDivElement>());
   const shownRef = useRef<string[]>([]);
 
-  // size to the box we sit in; the panel's "fill screen" button makes it taller, hence more bins
-  useEffect(() => {
-    const sp = scrollParent(wrapRef.current);
+  const trackRef = useRef<HTMLSpanElement>(null); // the first row's track; all are equally wide
+  const [trackW, setTrackW] = useState(0);
+  const [playing, setPlaying] = useState(
+    () => animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+
+  // Size to the box we sit in; the panel's "fill screen" button makes it taller, hence more bins.
+  // Measured before the first paint so the intro starts from the final layout.
+  useLayoutEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const sp = scrollParent(wrap);
     scrollRef.current = sp;
-    if (!sp) return;
-    const ro = new ResizeObserver(() => setAvail(sp.clientHeight));
-    ro.observe(sp);
+    const measure = () => {
+      setAvail(sp?.clientHeight ?? 0);
+      setTrackW(trackRef.current?.clientWidth ?? 0);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(wrap);
+    if (sp) ro.observe(sp);
     return () => ro.disconnect();
   }, []);
+
+  // drop the animation classes afterwards, so a later resize doesn't replay anything
+  useEffect(() => {
+    if (!playing) return;
+    const t = window.setTimeout(() => setPlaying(false), INTRO_MS + 100);
+    return () => window.clearTimeout(t);
+  }, [playing]);
 
   const H = clamp(avail - CHROME, GRAPH_MIN, GRAPH_MAX);
   const maxBins = Math.max(3, Math.floor(H / ROW_MIN));
   const { bins, step } = useMemo(() => makeBins(docs, maxBins), [docs, maxBins]);
   const rowH = clamp(Math.floor(H / bins.length), ROW_MIN, ROW_MAX);
   const peak = bins.reduce((m, b) => Math.max(m, b.docs.length), 1);
-  const byKey = new Map(bins.map((b) => [b.key, b]));
+  // spacing between dots in a row, and the longest row (it sets the shared speed of the spread)
+  const stepFor = (n: number) => (n > 1 ? Math.min(DOT_STEP, Math.max(0, trackW - DOT) / (n - 1)) : 0);
+  const longest = bins.reduce((m, b) => Math.max(m, stepFor(b.docs.length) * (b.docs.length - 1)), 1);
+  const spreadTime = (px: number) => `${(SPREAD_MS * px) / longest}ms`;
+
+  // everything that can have a tooltip: each bin (its label) and each document (its dot)
+  const byKey = new Map<string, Tip>();
+  for (const b of bins) {
+    const count = `${b.docs.length} document${b.docs.length === 1 ? '' : 's'}`;
+    byKey.set(b.key, { key: b.key, title: `${b.label} · ${count}`, docs: b.docs });
+    for (const d of b.docs) {
+      const key = `doc:${d.id}`;
+      byKey.set(key, { key, title: d.date !== null ? fmtYMD(d.date) : 'Undated', docs: [d] });
+    }
+  }
 
   // a different bin size means different bins: drop tooltips that pointed at the old ones
   useEffect(() => {
@@ -165,7 +213,7 @@ export function DocGraph({ docs }: { docs: SiteDoc[] }) {
   const togglePin = (key: string) =>
     setPinned((p) => (p.includes(key) ? p.filter((k) => k !== key) : [...p, key].slice(-MAX_PINNED)));
 
-  const tipFor = (b: DocBin, isPinned: boolean) => {
+  const tipFor = (b: Tip, isPinned: boolean) => {
     const list = isPinned ? b.docs : b.docs.slice(0, HOVER_DOCS);
     const more = b.docs.length - list.length;
     return (
@@ -187,9 +235,7 @@ export function DocGraph({ docs }: { docs: SiteDoc[] }) {
             ×
           </button>
         )}
-        <div className={styles.tipTitle}>
-          {b.label} · {b.docs.length} document{b.docs.length === 1 ? '' : 's'}
-        </div>
+        <div className={styles.tipTitle}>{b.title}</div>
         <div className={styles.docTipList}>
           {list.map((d) => {
             const meta = metaOf(d);
@@ -208,46 +254,89 @@ export function DocGraph({ docs }: { docs: SiteDoc[] }) {
             );
           })}
           {more > 0 && (
-            <div className={styles.docMeta}>+{more} more: click the dot to pin this and scroll</div>
+            <div className={styles.docMeta}>+{more} more: click to pin this and scroll</div>
           )}
         </div>
       </div>
     );
   };
 
+  // hover, focus, pin and tooltip anchor for a bin label or a document dot
+  const target = (key: string) => ({
+    ref: (el: HTMLButtonElement | null) => {
+      if (el) dotEls.current.set(key, el);
+      else dotEls.current.delete(key);
+    },
+    'aria-pressed': pinnedLive.includes(key),
+    onMouseEnter: () => setHover(key),
+    onMouseLeave: () => setHover(null),
+    onFocus: () => setHover(key),
+    onBlur: () => setHover(null),
+    onClick: () => togglePin(key),
+  });
+
   return (
-    <div ref={wrapRef} className={styles.docGraph}>
-      {bins.map((b) => {
+    <div ref={wrapRef} className={`${styles.docGraph} ${playing ? styles.docGraphPlay : ''}`}>
+      {bins.map((b, row) => {
         const n = b.docs.length;
         // 1 document = darkest, the busiest bin = lightest (square root keeps one huge bin from washing out the rest)
         const t = n <= 1 || peak <= 1 ? 0 : Math.sqrt((n - 1) / (peak - 1));
-        const isPinned = pinnedLive.includes(b.key);
+        const gap = stepFor(n);
+        const span = gap * Math.max(0, n - 1);
+        const segment = DRAW_MS / Math.max(1, bins.length - 1); // time to draw dot to dot
         return (
-          <div key={b.key} className={styles.docGraphRow} style={{ height: rowH }}>
-            <span className={`${styles.docGraphLabel} ${n === 0 ? styles.docGraphLabelEmpty : ''}`}>
-              {b.label}
-            </span>
-            <span className={styles.docGraphCell}>
-              {n > 0 ? (
-                <button
-                  type="button"
-                  ref={(el) => {
-                    if (el) dotEls.current.set(b.key, el);
-                    else dotEls.current.delete(b.key);
-                  }}
-                  className={`${styles.docGraphDot} ${isPinned ? styles.docGraphDotPinned : ''}`}
-                  style={{ '--t': t } as CSSProperties}
-                  aria-pressed={isPinned}
-                  aria-label={`${b.label}: ${n} document${n === 1 ? '' : 's'}`}
-                  onMouseEnter={() => setHover(b.key)}
-                  onMouseLeave={() => setHover(null)}
-                  onFocus={() => setHover(b.key)}
-                  onBlur={() => setHover(null)}
-                  onClick={() => togglePin(b.key)}
-                />
-              ) : (
-                <span className={styles.docGraphGap} />
-              )}
+          <div
+            key={b.key}
+            className={styles.docGraphRow}
+            style={
+              {
+                height: rowH,
+                '--t': t,
+                '--drop': `${row * rowH}px`,
+                '--seg-at': `${DRAW_AT + row * segment}ms`,
+                '--seg-ms': `${segment}ms`,
+              } as CSSProperties
+            }
+          >
+            {n > 0 ? (
+              <button
+                type="button"
+                className={`${styles.docGraphLabel} ${pinnedLive.includes(b.key) ? styles.docGraphLabelPinned : ''}`}
+                {...target(b.key)}
+              >
+                {b.label}
+              </button>
+            ) : (
+              <span className={`${styles.docGraphLabel} ${styles.docGraphLabelEmpty}`}>{b.label}</span>
+            )}
+            <span ref={row === 0 ? trackRef : undefined} className={styles.docGraphCell}>
+              {row < bins.length - 1 && <span className={styles.docGraphAxis} />}
+              <span className={styles.docGraphDrop}>
+                {n === 0 && <span className={styles.docGraphGap} />}
+                {span > 0 && (
+                  <span
+                    className={styles.docGraphLine}
+                    style={{ width: span, '--dur': spreadTime(span) } as CSSProperties}
+                  />
+                )}
+                {trackW > 0 &&
+                  // bins hold newest first; the row reads oldest to newest
+                  [...b.docs].reverse().map((d, i) => {
+                    const key = `doc:${d.id}`;
+                    const x = i * gap;
+                    return (
+                      <button
+                        key={d.id}
+                        type="button"
+                        tabIndex={-1} // keyboard users get the whole list from the bin label
+                        className={`${styles.docGraphDot} ${pinnedLive.includes(key) ? styles.docGraphDotPinned : ''}`}
+                        style={{ left: x, '--x': `${x}px`, '--dur': spreadTime(x) } as CSSProperties}
+                        aria-label={d.title}
+                        {...target(key)}
+                      />
+                    );
+                  })}
+              </span>
             </span>
             <span className={styles.docGraphCount}>{n > 0 ? n : ''}</span>
           </div>
@@ -257,12 +346,12 @@ export function DocGraph({ docs }: { docs: SiteDoc[] }) {
         <span>1</span>
         <span className={styles.docGraphRamp} />
         <span>{peak}</span>
-        <span className={styles.docGraphUnit}>· one dot per {unitLabel(step)}</span>
+        <span className={styles.docGraphUnit}>· one row per {unitLabel(step)}, oldest at left</span>
       </div>
       {createPortal(
         <>
-          {pinnedLive.map((k) => tipFor(byKey.get(k) as DocBin, true))}
-          {hoverKey && tipFor(byKey.get(hoverKey) as DocBin, false)}
+          {pinnedLive.map((k) => tipFor(byKey.get(k) as Tip, true))}
+          {hoverKey && tipFor(byKey.get(hoverKey) as Tip, false)}
         </>,
         document.body,
       )}

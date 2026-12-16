@@ -33,6 +33,7 @@ const fmtBuilt = (ms: number) =>
 export function DocTimeline({ state, epaId }: { state: DocsState; epaId: string }) {
   const [shown, setShown] = useState(PREVIEW);
   const [condensed, setCondensed] = useState(readCondensed);
+  const [animate, setAnimate] = useState(false); // true once the person switches views
   const boxRef = useRef<HTMLDivElement>(null);
 
   const canGraph = state.status === 'ready' && state.docs.length > 0;
@@ -40,6 +41,7 @@ export function DocTimeline({ state, epaId }: { state: DocsState; epaId: string 
   const toggle = () => {
     const on = !condensed;
     setCondensed(on);
+    setAnimate(on);
     writeCondensed(on);
     if (on) {
       const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -158,7 +160,7 @@ export function DocTimeline({ state, epaId }: { state: DocsState; epaId: string 
           {docs.length} document{docs.length === 1 ? '' : 's'}
           {fetchedAt !== null && ` · list built ${fmtBuilt(fetchedAt)}`}
         </div>
-        {condensed ? <DocGraph docs={docs} /> : renderList(docs)}
+        {condensed ? <DocGraph docs={docs} animate={animate} /> : renderList(docs)}
       </>
     );
   }
@@ -172,7 +174,7 @@ export function DocTimeline({ state, epaId }: { state: DocsState; epaId: string 
             type="button"
             aria-pressed={condensed}
             className={`${styles.titleButton} ${styles.docToggle} ${condensed ? styles.titleButtonActive : ''}`}
-            title="Show every document as dots on a time axis, binned to fit this box"
+            title="Show every document as a dot, in rows of time that fit this box"
             onClick={toggle}
           >
             Condensed
