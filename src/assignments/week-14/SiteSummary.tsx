@@ -150,12 +150,7 @@ export function SiteSummary({ selectedSite, conLoading, isFavorite, toggleFavori
           </div>
         </div>
 
-        <div className={styles.contentbox}>
-          <div className={styles.contentboxname}>Document Timeline</div>
-          <div className={styles.contentboxvalue}>
-            <DocTimeline key={epaId} state={docs} epaId={epaId} />
-          </div>
-        </div>
+        <DocTimeline key={epaId} state={docs} epaId={epaId} />
       </div>
     </SlidePanel>
   );
