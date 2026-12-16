@@ -7,6 +7,9 @@
 ### Modern version:
 <img width="2242" height="1227" alt="image" src="https://github.com/user-attachments/assets/5bf6b7d9-02cb-4ecf-bfe1-be09131f27e3" />
 
+Basic Walkthrough:
+https://www.youtube.com/watch?v=hJhQAKTp3jM
+
 Before starting this project a few superfunds and chemical spills had made the rounds in the news around me, and I thought it would be a good idea to give a tool for looking at the sites around our communities.
 
 This is how it all began, just a few sketches 
